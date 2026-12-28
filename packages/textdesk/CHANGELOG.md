@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/postalsys/textdesk/compare/textdesk-v1.0.1...textdesk-v1.1.0) (2026-12-28)
+
+
+### Features
+
+* badges in the menu bar, groups in lists, headings and colours in texts ([#3](https://github.com/postalsys/textdesk/issues/3)) ([35ea820](https://github.com/postalsys/textdesk/commit/35ea8207a2f1c59db06ac3f8a7cfa7c3f376d1f4))
+
 ## [1.0.1](https://github.com/postalsys/textdesk/compare/textdesk-v1.0.0...textdesk-v1.0.1) (2026-12-28)
 
 
