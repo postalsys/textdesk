@@ -176,6 +176,8 @@ export class Application {
             depth: capabilities.colors,
             sync: capabilities.sync,
             uncertainWidth: !capabilities.narrowFrames,
+            splitEmoji: !capabilities.joinedEmoji,
+            narrowSymbols: !capabilities.wideSymbols,
             colors: this.#palette.colors
         });
         if (this.title) {

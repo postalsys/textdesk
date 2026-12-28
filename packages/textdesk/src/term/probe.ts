@@ -4,6 +4,11 @@ import type { Capabilities } from './terminal.js';
 
 /** Characters whose width decides whether frames and charts stay aligned. */
 const FRAME_CHARACTERS = '═║░█▏■▲';
+const JOINED_EMOJI = '👩\u200d💻';
+const WIDE_SYMBOL = '❤\ufe0f';
+
+/** Writes a text at the start of a line and asks where the cursor is afterwards. */
+const measure = (text: string): string => `${moveTo(0, 0)}${text}${CSI}6n`;
 
 const modeQuery = (mode: number): string => `${CSI}?${mode}$p`;
 
@@ -14,7 +19,7 @@ const modeQuery = (mode: number): string => `${CSI}?${mode}$p`;
 export const PROBE =
     `${CSI}>0q${CSI}?u${modeQuery(2026)}${modeQuery(2048)}` +
     `${CSI}38;2;1;2;3m${ESC}P$qm${ST}${resetStyle}` +
-    `${moveTo(0, 0)}${FRAME_CHARACTERS}${CSI}6n${CSI}c`;
+    `${measure(FRAME_CHARACTERS)}${measure(JOINED_EMOJI)}${measure(WIDE_SYMBOL)}${CSI}c`;
 
 /** The answer to the last question of the probe. */
 export const isProbeEnd = (reply: string): boolean => /^\x1b\[\?[\d;]*c$/.test(reply);
@@ -47,14 +52,18 @@ export function readCapabilities(replies: readonly string[], env: NodeJS.Process
 
     const name = /\x1bP>\|([^\x1b\x07]*)/.exec(text)?.[1] ?? '';
     const trueColor = /38[:;]2[:;][\d:;]*1[:;]2[:;]3/.test(text);
-    const cursor = /\[(\d+);(\d+)R/.exec(text);
+    // One answer for every measured text, in the same order. Without an answer the usual width is assumed
+    const columns = [...text.matchAll(/\[\d+;(\d+)R/g)].map(match => Number(match[1]) - 1);
+    const takes = (index: number, width: number): boolean => (columns[index] ?? width) === width;
     const depth = environmentDepth(env);
     return {
         colors: forcedDepth(env) ?? (trueColor ? 'truecolor' : depth),
         sync: mode(2026),
         kittyKeyboard: /\[\?\d+u/.test(text),
         resizeReports: mode(2048),
-        narrowFrames: !cursor || Number(cursor[2]) === FRAME_CHARACTERS.length + 1,
+        narrowFrames: takes(0, FRAME_CHARACTERS.length),
+        joinedEmoji: takes(1, 2),
+        wideSymbols: takes(2, 2),
         name
     };
 }

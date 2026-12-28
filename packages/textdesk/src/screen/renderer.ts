@@ -15,6 +15,10 @@ export interface RendererOptions {
     /** Frame and block characters do not take exactly one cell, so the cursor is placed again after each. */
     uncertainWidth?: boolean;
     colors?: readonly string[];
+    /** The terminal can not join emoji, so only the first one of a joined group is drawn. */
+    splitEmoji?: boolean;
+    /** The terminal gives symbols with an emoji mark one cell, so they are drawn without the mark. */
+    narrowSymbols?: boolean;
 }
 
 // Unchanged cells shorter than this are cheaper to write again than to jump over
@@ -113,11 +117,18 @@ export class Renderer {
                     // second one would keep its old content, so both get their background first
                     parts.push('  ', moveTo(x, y));
                 }
-                parts.push(char);
+                parts.push(wide ? this.simplify(char) : char);
                 at = this.columnAfter(char, x, width, wide);
             }
         }
         return parts.join('');
+    }
+
+    /** The form of a composed character that the terminal draws in the cells it has been given. */
+    private simplify(char: string): string {
+        const joiner = this.options.splitEmoji ? char.indexOf('\u200d') : -1;
+        const first = joiner > 0 ? char.slice(0, joiner) : char;
+        return this.options.narrowSymbols ? first.replace('\ufe0f', '') : first;
     }
 
     private columnAfter(char: string, x: number, width: number, wide: boolean): number {

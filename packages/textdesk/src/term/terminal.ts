@@ -12,6 +12,10 @@ export interface Capabilities {
     resizeReports: boolean;
     /** Frame and block characters take exactly one cell. */
     narrowFrames: boolean;
+    /** Shows an emoji joined from several, such as a woman with a laptop, as one character of two cells. */
+    joinedEmoji: boolean;
+    /** Gives a symbol with an emoji mark, such as a red heart, two cells. */
+    wideSymbols: boolean;
     /** Name and version, when the terminal tells them. */
     name: string;
 }
@@ -22,6 +26,8 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
     kittyKeyboard: false,
     resizeReports: false,
     narrowFrames: true,
+    joinedEmoji: true,
+    wideSymbols: true,
     name: ''
 };
 

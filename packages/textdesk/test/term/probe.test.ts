@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { ScreenBuffer } from '../../src/screen/buffer.js';
+import { Renderer } from '../../src/screen/renderer.js';
+import { isProbeEnd, readCapabilities } from '../../src/term/probe.js';
+
+const MODERN = [
+    '\x1bP>|rex 1.0.1\x1b\\',
+    '\x1b[?0u',
+    '\x1b[?2026;2$y',
+    '\x1b[?2048;2$y',
+    '\x1bP1$r0;38:2::1:2:3m\x1b\\',
+    '\x1b[1;8R',
+    '\x1b[1;3R',
+    '\x1b[1;3R',
+    '\x1b[?62;22c'
+];
+
+describe('readCapabilities', () => {
+    it('reads the answers of a modern terminal', () => {
+        assert.deepEqual(readCapabilities(MODERN, { TERM: 'xterm' }), {
+            colors: 'truecolor',
+            sync: true,
+            kittyKeyboard: true,
+            resizeReports: true,
+            narrowFrames: true,
+            joinedEmoji: true,
+            wideSymbols: true,
+            name: 'rex 1.0.1'
+        });
+    });
+
+    it('goes by the environment where there is no answer', () => {
+        const colors = (env: NodeJS.ProcessEnv): string => readCapabilities([], env).colors;
+        assert.equal(colors({ TERM: 'xterm-256color' }), '256');
+        assert.equal(colors({ TERM: 'xterm-256color', COLORTERM: 'truecolor' }), 'truecolor');
+        assert.equal(colors({ TERM: 'linux' }), '16');
+        assert.equal(colors({ TERM: 'vt220' }), 'mono');
+        assert.equal(colors({ TERM: 'xterm-256color', COLORTERM: 'truecolor', NO_COLOR: '1' }), 'mono');
+        assert.equal(colors({ TERM: 'xterm', NO_COLOR: '1', TEXTDESK_COLORS: '256' }), '256');
+        assert.equal(readCapabilities([], {}).joinedEmoji, true);
+    });
+
+    it('notices terminals with other character widths', () => {
+        const { narrowFrames, joinedEmoji, wideSymbols } = readCapabilities(['\x1b[1;15R\x1b[1;5R\x1b[1;2R'], {});
+        assert.deepEqual([narrowFrames, joinedEmoji, wideSymbols], [false, false, false]);
+    });
+
+    it('refuses modes that are locked or unknown', () => {
+        const { sync, resizeReports } = readCapabilities(['\x1b[?2026;0$y\x1b[?2048;4$y'], {});
+        assert.deepEqual([sync, resizeReports], [false, false]);
+    });
+
+    it('knows the last answer', () => {
+        assert.equal(isProbeEnd('\x1b[?62;22c'), true);
+        assert.equal(isProbeEnd('\x1b[?0u'), false);
+    });
+});
+
+describe('Composed emoji', () => {
+    const draw = (options: { splitEmoji?: boolean; narrowSymbols?: boolean }): string => {
+        const buffer = new ScreenBuffer(8, 1);
+        buffer.write(0, 0, '👩‍💻❤️😀', 0x1f);
+        return new Renderer({ depth: '16', sync: false, ...options }).render(buffer, null);
+    };
+
+    it('are drawn as they are where the terminal can', () => {
+        assert.ok(draw({}).includes('👩‍💻') && draw({}).includes('❤️'));
+    });
+
+    it('are simplified where it can not, and keep their two cells', () => {
+        const output = draw({ splitEmoji: true, narrowSymbols: true });
+        assert.ok(output.includes('👩') && !output.includes('💻') && !output.includes('\ufe0f') && output.includes('😀'));
+        assert.ok(output.includes('\x1b[1;5H'), 'what follows is placed by its column');
+    });
+});

@@ -118,7 +118,9 @@ class Facts extends View {
             ['Synchronized', yes(capabilities.sync)],
             ['Kitty keys', yes(capabilities.kittyKeyboard)],
             ['Size reports', yes(capabilities.resizeReports)],
-            ['Narrow frames', yes(capabilities.narrowFrames)]
+            ['Narrow frames', yes(capabilities.narrowFrames)],
+            ['Joined emoji', yes(capabilities.joinedEmoji)],
+            ['Wide symbols', yes(capabilities.wideSymbols)]
         ] as const;
         facts.forEach(([label, value], y) => {
             canvas.text(1, y, label, colors.muted);
