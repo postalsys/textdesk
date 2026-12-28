@@ -1,0 +1,48 @@
+.demo {
+    margin-bottom: var(--ifm-leading);
+}
+
+.demo p {
+    margin-bottom: 0;
+}
+
+.terminal {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    background: var(--vga-blue);
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.6rem;
+}
+
+/* A Turbo Vision button: green, square, with a hard shadow that goes away when it is pressed */
+.button {
+    padding: 0.25rem 1.1rem;
+    border: 0;
+    background: var(--vga-green);
+    color: #000000;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0.35rem 0.35rem 0 rgba(0, 0, 0, 0.75);
+}
+
+[data-theme='dark'] .button {
+    box-shadow: 0.35rem 0.35rem 0 #000000;
+}
+
+.button:hover {
+    background: #00c400;
+}
+
+.button:active {
+    transform: translate(0.35rem, 0.35rem);
+    box-shadow: none;
+}

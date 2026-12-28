@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>textdesk demo</title>
+        <link rel="icon" href="/img/logo.svg" />
+        <link rel="stylesheet" href="host.css" />
+        <style>
+            @font-face {
+                font-family: 'IBM Plex Mono';
+                src: url(plex.woff2);
+                unicode-range: U+0000-00FF, U+2000-206F, U+2190-25FF;
+            }
+            @font-face {
+                font-family: 'IBM Plex Mono';
+                src: url(plex-ext.woff2);
+                unicode-range: U+0100-02FF;
+            }
+            html,
+            body,
+            #screen {
+                height: 100%;
+                margin: 0;
+                background: #0000aa;
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="screen"></div>
+        <noscript>The demos need JavaScript.</noscript>
+        <script type="module" src="host.js"></script>
+    </body>
+</html>

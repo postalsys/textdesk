@@ -1,35 +1,132 @@
 .hero {
-    padding: 4rem 0;
+    padding: 4rem 0 3rem;
     background: var(--vga-blue);
     color: #ffffff;
 }
 
 .title {
+    margin-bottom: 1rem;
     font-family: var(--ifm-font-family-monospace);
     font-size: 3.25rem;
 }
 
 .tagline {
-    max-width: 36rem;
+    max-width: 38rem;
     font-size: 1.35rem;
+    line-height: 1.5;
 }
 
-/* A Turbo Vision button: green, square, with a hard shadow */
-.button {
-    display: inline-block;
-    margin: 0 0.6rem 0.6rem 0;
-    padding: 0.5rem 1.75rem;
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+/* The buttons of the framework: green, square, with a hard shadow */
+.button,
+.button:hover {
+    padding: 0.5rem 1.5rem;
     background: var(--vga-green);
     color: #000000;
     font-family: var(--ifm-font-family-monospace);
+    text-decoration: none;
     box-shadow: 0.5rem 0.5rem 0 #000000;
+}
+
+.button:hover {
+    background: #00c400;
+}
+
+.button:active {
+    transform: translate(0.5rem, 0.5rem);
+    box-shadow: none;
 }
 
 .button b {
     color: var(--vga-yellow);
+    font-weight: inherit;
+}
+
+.install {
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--vga-light-cyan);
+    font-size: 1rem;
+}
+
+.heroScreen {
+    margin-top: 3rem;
 }
 
 .screen {
     display: block;
-    margin-top: 2.5rem;
+    max-width: 100%;
+}
+
+.heroScreen .screen {
+    border: 1px solid var(--vga-gray);
+}
+
+.part {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: center;
+}
+
+.text p {
+    font-size: 1.05rem;
+}
+
+/* The narrow terminal stands on the lower right corner of the wide one, as a window would */
+.sizes {
+    position: relative;
+    padding: 0 8% 4rem 0;
+}
+
+.wide {
+    width: 100%;
+}
+
+.narrow {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    border: 2px solid var(--ifm-background-color);
+}
+
+.banner {
+    padding: 2rem 0;
+    text-align: center;
+}
+
+.banner p {
+    margin: 0;
+}
+
+@media screen and (max-width: 996px) {
+    .hero {
+        padding: 2.5rem 0 2rem;
+    }
+
+    .title {
+        font-size: 2.5rem;
+    }
+
+    .part {
+        padding: 2.5rem 0;
+    }
+
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
 }

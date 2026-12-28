@@ -4,7 +4,11 @@
 # Production
 /build
 
+# Code blocks of the pages, written by scripts/check-examples.mts
+/examples/.snippets
+
 # Generated files
+/static/live
 .docusaurus
 .cache-loader
 

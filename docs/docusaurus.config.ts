@@ -1,6 +1,8 @@
 import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import imagesPlugin from './scripts/images-plugin.js';
+import includeCode from './scripts/include-code.js';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -34,6 +36,8 @@ const config: Config = {
             {
                 docs: {
                     sidebarPath: './sidebars.ts',
+                    beforeDefaultRemarkPlugins: [includeCode],
+                    remarkPlugins: [imagesPlugin],
                     // the site lives in the docs/ folder of the textdesk repository, the pages in docs/docs/
                     editUrl: 'https://github.com/postalsys/textdesk/tree/master/docs/'
                 },
@@ -64,6 +68,11 @@ const config: Config = {
                     label: 'Documentation'
                 },
                 {
+                    to: '/live',
+                    label: 'Try it live',
+                    position: 'left'
+                },
+                {
                     href: 'https://github.com/postalsys/textdesk',
                     label: 'GitHub',
                     position: 'right'
@@ -84,6 +93,18 @@ const config: Config = {
                         {
                             label: 'Introduction',
                             to: '/docs/'
+                        },
+                        {
+                            label: 'Your first dashboard',
+                            to: '/docs/getting-started/first-dashboard'
+                        },
+                        {
+                            label: 'The designer',
+                            to: '/docs/designer/overview'
+                        },
+                        {
+                            label: 'Try it live',
+                            to: '/live'
                         }
                     ]
                 },

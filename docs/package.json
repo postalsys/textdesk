@@ -4,11 +4,16 @@
     "private": true,
     "scripts": {
         "docusaurus": "docusaurus",
+        "prestart": "node scripts/build-live.mjs",
         "start": "docusaurus start",
+        "prebuild": "node scripts/build-live.mjs",
         "build": "docusaurus build",
         "clear": "docusaurus clear",
         "serve": "docusaurus serve",
-        "typecheck": "tsc"
+        "typecheck": "tsc && tsc -p scripts",
+        "screenshots": "node scripts/screenshots/capture.mts",
+        "check:examples": "node scripts/check-examples.mts && node --test examples/*.test.ts",
+        "check:live": "node scripts/check-live.mts"
     },
     "dependencies": {
         "@docusaurus/core": "3.10.2",
@@ -24,7 +29,16 @@
         "@docusaurus/module-type-aliases": "3.10.2",
         "@docusaurus/tsconfig": "3.10.2",
         "@docusaurus/types": "3.10.2",
+        "@fontsource/ibm-plex-mono": "6.0.1",
+        "@fontsource/jetbrains-mono": "6.0.1",
         "@types/react": "^19.3.3",
+        "@xterm/addon-fit": "0.11.0",
+        "@xterm/addon-unicode-graphemes": "0.4.0",
+        "@xterm/addon-webgl": "0.19.0",
+        "@xterm/xterm": "6.0.0",
+        "esbuild": "0.28.2",
+        "path-browserify": "1.0.1",
+        "playwright-core": "1.66.1",
         "typescript": "~6.0.3"
     },
     "browserslist": {

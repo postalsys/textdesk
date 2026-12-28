@@ -8,3 +8,5 @@ plan
 # the Docusaurus site: build output and generated files
 docs/build
 docs/.docusaurus
+docs/examples/.snippets
+docs/static/live

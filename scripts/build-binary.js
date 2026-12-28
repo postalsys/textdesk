@@ -6,7 +6,7 @@
 // 2. Node.js turns that into a "single executable application" blob.
 // 3. A copy of the running Node.js gets the blob. The result works on the same system and processor type.
 //
-// See docs/binaries.md.
+// See https://textdesk.postalsys.com/docs/deployment/binaries
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

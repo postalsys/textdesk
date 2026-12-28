@@ -66,3 +66,17 @@
     line-height: 1.45;
     color: var(--ifm-color-emphasis-700);
 }
+
+/* Screenshots link to their full size. They have hard edges like a terminal */
+.markdown a.screenshot {
+    display: inline-block;
+    line-height: 0;
+}
+
+.markdown a.screenshot img {
+    height: auto;
+}
+
+kbd {
+    font-size: 0.85em;
+}

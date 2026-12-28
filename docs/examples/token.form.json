@@ -1,0 +1,32 @@
+{
+    "form": "Token",
+    "title": "New Access Token",
+    "size": [46, 18],
+    "resizable": true,
+    "controls": [
+        { "type": "input", "name": "description", "label": "~D~escription", "at": [15, 2], "width": 27, "anchor": ["left", "right"], "required": true },
+        {
+            "type": "input",
+            "name": "account",
+            "label": "~A~ccount",
+            "at": [15, 4],
+            "width": 27,
+            "anchor": ["left", "right"],
+            "help": "Leave empty for all accounts"
+        },
+        {
+            "type": "radio",
+            "name": "scope",
+            "label": "~S~cope",
+            "at": [15, 6],
+            "options": [
+                { "label": "A~l~l", "value": "*" },
+                { "label": "A~P~I", "value": "api" },
+                { "label": "~M~etrics", "value": "metrics" }
+            ]
+        },
+        { "type": "checkbox", "name": "log", "label": "Keep an access lo~g~", "at": [15, 10], "value": true },
+        { "type": "button", "label": "~C~reate", "at": [11, 14], "command": "ok", "anchor": ["bottom"], "default": true },
+        { "type": "button", "label": "Cancel", "at": [25, 14], "command": "cancel", "anchor": ["bottom"] }
+    ]
+}

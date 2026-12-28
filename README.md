@@ -1,8 +1,10 @@
 # textdesk
 
+**[Documentation](https://textdesk.postalsys.com/)** | **[Try it live in the browser](https://textdesk.postalsys.com/live)**
+
 A text user interface framework for dashboards and control panels, in the style of Borland Turbo Vision. Written in TypeScript for Node.js, without native code and without runtime dependencies.
 
-![The controls gallery in a terminal](docs/images/gallery.png)
+![The controls gallery in a terminal](docs/static/img/screenshots/gallery.png)
 
 - **Tiled panels that adapt.** A dashboard can define several layouts, and the one that fits the terminal is used, from 40 x 15 to a full screen.
 - **Floating windows and dialogs** with shadows, drop-down menus, a status line, highlighted letters and full mouse support.
@@ -53,11 +55,13 @@ await new Demo().run();
 
 ## Documentation
 
-- [Guide](docs/guide.md): applications, panels, layouts, menus, commands, dialogs and testing
-- [Controls and charts](docs/controls.md)
-- [Forms, dashboards and the designer](docs/designer.md)
-- [Terminals](docs/terminals.md): what is supported, keys that terminals keep for themselves, and settings to change
-- [Single binaries](docs/binaries.md)
+The documentation is at [textdesk.postalsys.com](https://textdesk.postalsys.com/):
+
+- [Your first dashboard](https://textdesk.postalsys.com/docs/getting-started/first-dashboard), step by step
+- [Guide](https://textdesk.postalsys.com/docs/guide/application): applications, layouts, commands, menus, windows, dialogs, themes and testing
+- [Panels](https://textdesk.postalsys.com/docs/panels/overview) and [controls](https://textdesk.postalsys.com/docs/controls/overview)
+- [The designer](https://textdesk.postalsys.com/docs/designer/overview)
+- [Terminals](https://textdesk.postalsys.com/docs/deployment/terminals): what is supported, keys that terminals keep for themselves, and settings to change
 
 The [samples](samples) are a system monitor, a log viewer and a gallery of every control. In a checkout, after `npm install` and `npm run build`:
 

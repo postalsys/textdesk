@@ -9,5 +9,6 @@
         "ignoreDeprecations": "6.0",
         "strict": true
     },
-    "exclude": [".docusaurus", "build"]
+    // the scripts and the live demos have their own settings, the examples are compiled by `npm run check:examples`
+    "exclude": [".docusaurus", "build", "static", "scripts", "live", "examples"]
 }

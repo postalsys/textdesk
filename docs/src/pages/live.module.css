@@ -1,0 +1,44 @@
+.page {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+
+/* Set apart from the menu bar of the program below, which is gray too */
+.tabs {
+    margin-bottom: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--vga-gray);
+    font-family: var(--ifm-font-family-monospace);
+}
+
+.tab,
+.tab:hover {
+    /* The address names a tab, and the browser scrolls to it. This keeps the top of the page in sight */
+    scroll-margin-top: 20rem;
+    padding: 0.3rem 0.9rem;
+    color: #000000;
+    text-decoration: none;
+}
+
+.tab:hover {
+    background: #c4c4c4;
+}
+
+.current,
+.current:hover {
+    background: var(--vga-green);
+}
+
+.screen {
+    /* As high as the terminal, so that the page does not jump when it appears */
+    min-height: 612px;
+    margin-bottom: 1rem;
+    background: var(--vga-blue);
+}
+
+.note {
+    color: var(--ifm-color-emphasis-700);
+}

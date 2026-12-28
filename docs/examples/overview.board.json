@@ -1,0 +1,30 @@
+{
+    "board": "Overview",
+    "title": "Overview",
+    "refresh": 5,
+    "panels": {
+        "accounts": { "type": "bars", "title": "Accounts" },
+        "messages": { "type": "columns", "title": "New messages" },
+        "memory": { "type": "gauge", "title": "Memory" },
+        "queues": { "type": "table", "title": "Queues", "columns": ["Queue", { "title": "Waiting", "align": "right" }], "command": "queue.open" }
+    },
+    "layouts": [
+        {
+            "name": "Wide",
+            "minWidth": 76,
+            "items": [
+                { "panel": "accounts", "column": 1, "row": 1, "width": 5, "height": 2 },
+                { "panel": "memory", "column": 1, "row": 3, "width": 5, "height": 2 },
+                { "panel": "messages", "column": 6, "row": 1, "width": 7, "height": 2 },
+                { "panel": "queues", "column": 6, "row": 3, "width": 7, "height": 2 }
+            ]
+        },
+        {
+            "name": "Narrow",
+            "items": [
+                { "panel": "accounts", "column": 1, "row": 1, "width": 12, "height": 2 },
+                { "panel": "queues", "column": 1, "row": 3, "width": 12, "height": 2 }
+            ]
+        }
+    ]
+}

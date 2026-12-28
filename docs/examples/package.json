@@ -1,0 +1,6 @@
+{
+    "name": "textdesk-docs-examples",
+    "private": true,
+    "type": "module",
+    "description": "The programs shown in the documentation. The pages include their code, and the screenshots show them running"
+}
