@@ -35,14 +35,17 @@ if child == 0:
 pending = b""
 status = None
 hung_up = False
+# macOS reports the end of the program as an endless series of empty reads
+closed = False
 while True:
-    sources = [0] if hung_up else [0, master]
+    sources = [0] if hung_up or closed else [0, master]
     ready, _, _ = select.select(sources, [], [], 0.02)
     if master in ready:
         try:
             data = os.read(master, 65536)
         except OSError:
             data = b""
+        closed = not data
         sys.stdout.buffer.write(data)
         sys.stdout.buffer.flush()
     if 0 in ready:
@@ -69,7 +72,7 @@ while True:
         done, code = os.waitpid(child, os.WNOHANG)
         if done:
             status = code
-    elif not ready or hung_up:
+    elif closed or hung_up or master not in ready:
         break
 
 after = before if hung_up else termios.tcgetattr(slave)

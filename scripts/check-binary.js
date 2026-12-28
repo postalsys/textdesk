@@ -32,7 +32,7 @@ child.stdout.on('data', data =>
     })
 );
 const timer = setTimeout(() => {
-    console.error(`"${text}" was not shown:\n${screen()}`);
+    console.error(`${leaving ? 'The program did not end' : `"${text}" was not shown`}:\n${screen()}`);
     child.kill();
     process.exit(1);
 }, 20000);
