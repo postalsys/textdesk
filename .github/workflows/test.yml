@@ -17,9 +17,9 @@ jobs:
             fail-fast: false
             matrix:
                 os: [ubuntu-latest]
-                node: [22.x, 24.x, latest]
+                node: [22.x, 24.x, 26.x]
                 include:
-                    # Blacksmith has free arm64 Macs when those of GitHub are all taken. No secrets are used here
+                    # The arm64 Macs of GitHub are often all taken, and it drops a job after 15 minutes. No secrets are used here
                     - os: blacksmith-6vcpu-macos-26
                       node: 24.x
         runs-on: ${{ matrix.os }}
