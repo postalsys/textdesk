@@ -28,6 +28,7 @@ At start, the framework asks the terminal what it can do. It does not go by name
 | Synchronized output                     | the same output without the guarantee, which can flicker           |
 | Kitty keyboard protocol                 | the older key codes, where some combinations can not be told apart |
 | Size reports in the input               | the resize signal                                                  |
+| Joined emoji, skin tones and flags      | the first emoji alone, and the two letters of a flag               |
 | Mouse reports                           | the keyboard                                                       |
 | Bracketed paste                         | pasted text arrives as typed keys                                  |
 | Clipboard through the terminal (OSC 52) | `pbcopy`, `wl-copy`, `xclip` or `xsel`, only in local sessions     |
