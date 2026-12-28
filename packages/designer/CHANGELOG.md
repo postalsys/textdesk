@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/postalsys/textdesk/compare/textdesk-designer-v1.0.0...textdesk-designer-v1.0.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* link the packages to the documentation site ([83484c7](https://github.com/postalsys/textdesk/commit/83484c7eb050a6ab2a64bb5fdee6090a77bcf89d))
+
 ## 1.0.0 (2026-12-28)
 
 

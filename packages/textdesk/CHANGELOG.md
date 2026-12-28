@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/postalsys/textdesk/compare/textdesk-v1.0.0...textdesk-v1.0.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* choose the row under the mouse before its context menu opens ([79f6e33](https://github.com/postalsys/textdesk/commit/79f6e33c8027b6176832a75539547330153d5034))
+* draw a big number in the tone of its options ([eaa6329](https://github.com/postalsys/textdesk/commit/eaa6329bf2a6352c0a0c0433e26bcab83f379e05))
+* link the packages to the documentation site ([83484c7](https://github.com/postalsys/textdesk/commit/83484c7eb050a6ab2a64bb5fdee6090a77bcf89d))
+* start a list at its first item when it has more than fit ([bf616b9](https://github.com/postalsys/textdesk/commit/bf616b9ff2f806117cb3ff5332cb2909f42a1ec1))
+
 ## 1.0.0 (2026-12-28)
 
 
