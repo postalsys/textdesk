@@ -1,4 +1,5 @@
 import { clamp } from '../core/geometry.js';
+import { graphemes } from '../term/graphemes.js';
 
 interface Snapshot {
     text: string;
@@ -6,7 +7,6 @@ interface Snapshot {
     anchor: number;
 }
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const MAX_UNDO = 200;
 
 /** Text with a cursor, a selection and undo. Input fields and the multi-line editor share it. */
@@ -89,7 +89,7 @@ export class TextEdit {
 
     private cut(text: string, length: number): string {
         let result = '';
-        for (const { segment } of graphemes.segment(text)) {
+        for (const segment of graphemes(text)) {
             if (result.length + segment.length > length) {
                 break;
             }
@@ -99,16 +99,11 @@ export class TextEdit {
     }
 
     private before(position: number): number {
-        if (position <= 0) {
-            return 0;
-        }
-        const start = Math.max(0, position - 64);
-        return graphemes.segment(this.text.slice(start, position)).containing(position - start - 1)!.index + start;
+        return position - (graphemes(this.text.slice(Math.max(0, position - 64), position)).at(-1)?.length ?? 0);
     }
 
     private after(position: number): number {
-        const next = graphemes.segment(this.text.slice(position, position + 64)).containing(0);
-        return next ? position + next.segment.length : this.text.length;
+        return position + (graphemes(this.text.slice(position, position + 64))[0]?.length ?? 0);
     }
 
     private wordBefore(position: number): number {

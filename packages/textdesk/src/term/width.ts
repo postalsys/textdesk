@@ -1,3 +1,4 @@
+import { graphemes } from './graphemes.js';
 import { WIDE_RANGES } from './width-table.js';
 
 /** One visible character: a grapheme cluster and the number of terminal cells it takes (1 or 2). */
@@ -6,7 +7,6 @@ export interface Glyph {
     width: number;
 }
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const PLAIN = /^[\x20-\x7e]*$/;
 // Control characters could move the cursor or start an escape sequence, and bidirectional controls could
 // reorder a line. Neither may ever reach the terminal from application data.
@@ -84,7 +84,7 @@ export function glyphs(text: string): Glyph[] {
         return Array.from(text, char => ({ text: char, width: 1 }));
     }
     const list: Glyph[] = [];
-    for (const { segment } of segmenter.segment(sanitize(text))) {
+    for (const segment of graphemes(sanitize(text))) {
         const width = glyphWidth(segment);
         if (width > 0) {
             list.push({ text: segment, width });
