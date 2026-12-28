@@ -1,7 +1,7 @@
 import { intersect, type Rect } from '../core/geometry.js';
 import type { PaneColors, PaneName, Theme, Tone } from '../core/theme.js';
 import type { ScreenBuffer } from '../screen/buffer.js';
-import { background, withForeground, type Attr } from '../term/colors.js';
+import { attr, background, Color, parseHex, withForeground, type Attr } from '../term/colors.js';
 import { glyphs, truncate } from '../term/width.js';
 
 const DOUBLE = '╔═╗║╚╝';
@@ -38,6 +38,15 @@ export class Canvas {
     tone(name: Tone, over: Attr = this.colors.text): Attr {
         const [dark, light] = this.theme.tones[name];
         return withForeground(over, background(over) === 7 || background(over) > 8 ? light : dark);
+    }
+
+    /** The colours of a badge, a short text on a background with a meaning. */
+    badge(name: Tone): Attr {
+        const { tones, colors } = this.theme;
+        const back = tones[name][1];
+        const [red, green, blue] = parseHex(colors[back] ?? '#000000');
+        // Black where white would be hard to read
+        return attr(red * 0.3 + green * 0.6 + blue * 0.1 > 85 ? Color.black : Color.white, back);
     }
 
     /** A canvas for a part of this one. `scrollX` and `scrollY` move its content under the visible area. */

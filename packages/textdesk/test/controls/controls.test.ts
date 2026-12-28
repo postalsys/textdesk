@@ -335,6 +335,95 @@ describe('Lists', () => {
         await test.stop();
     });
 
+    describe('with headings', () => {
+        const grouped = [
+            { text: 'Sign-in', heading: true },
+            { text: 'Reset', value: 'reset', note: 'set' },
+            { text: 'Turn off', value: 'off', disabled: true },
+            { text: '', heading: true },
+            { text: 'Database', heading: true },
+            { text: 'Browse', value: 'browse' },
+            { text: 'Repair', value: 'repair' }
+        ];
+
+        it('pass over the headings with every key, a click and a typed letter', async () => {
+            const chosen: unknown[] = [];
+            const list = new List({ items: grouped, command: 'open', onSelect: item => chosen.push(item?.value) });
+            const { test } = await show(list);
+            assert.equal(list.value, 'reset', 'the first item, not the first heading');
+            const after = async (...keys: string[]): Promise<unknown> => {
+                await test.press(...keys);
+                return list.value;
+            };
+            assert.equal(await after('Down', 'Down'), 'browse');
+            assert.equal(await after('Up'), 'off');
+            assert.equal(await after('End'), 'repair');
+            assert.equal(await after('Home'), 'reset');
+            assert.equal(await after('PageDown'), 'repair');
+            assert.equal(await after('PageUp'), 'reset');
+            assert.equal(await after('s'), 'reset', 'a letter does not find a heading');
+            assert.equal(await after('b'), 'browse');
+            await test.clickText('Database');
+            assert.equal(list.value, 'browse');
+            await test.clickText('Sign-in', { button: 'right' });
+            assert.equal(list.value, 'browse');
+            assert.ok(!chosen.includes(undefined), 'a heading is never the chosen item');
+            await test.stop();
+        });
+
+        it('keep the heading of the first item in view, and leave the headings out of a search', async () => {
+            const list = new List({ items: grouped });
+            list.value = 'repair';
+            const { test } = await show(list, 40, 9);
+            assert.ok(test.shows('Repair') && !test.shows('Sign-in'));
+            await test.press('Home');
+            assert.ok(test.shows('Sign-in'));
+            // Also the letters of the heading Sign-in
+            list.filter = 's';
+            await test.settle();
+            assert.ok(test.shows('Reset') && test.shows('Browse') && !test.shows('Sign-in') && !test.shows('Database'));
+            await test.stop();
+        });
+
+        it('let a disabled item be read but not used', async () => {
+            const list = new List({ items: grouped, command: 'open' });
+            const { test } = await show(list);
+            const opened: unknown[] = [];
+            test.app.commands = { open: (value: unknown) => opened.push(value) };
+            list.value = 'off';
+            await test.press('Enter');
+            assert.deepEqual(opened, []);
+            await test.press('Up', 'Enter');
+            assert.deepEqual(opened, ['reset']);
+            await test.stop();
+        });
+
+        it('have no current item when there are only headings', () => {
+            const list = new List({ items: [{ text: 'Empty', heading: true }] });
+            assert.equal(list.selected, null);
+            assert.equal(list.value, null);
+        });
+    });
+
+    it('show paragraphs with headings, colours and indents', async () => {
+        const view = new TextView({
+            content: [{ text: 'Effect', heading: true }, { text: 'Ends every open session now', indent: 2 }, '', { text: 'Stop it first', tone: 'problem' }]
+        });
+        view.setBounds(0, 0, 24, 6);
+        const { test } = await show(view);
+        const { x, y } = test.locate('Effect');
+        assert.deepEqual(test.locate('Ends every open'), { x: x + 2, y: y + 1 });
+        assert.deepEqual(test.locate('session now'), { x: x + 2, y: y + 2 }, 'the indent is kept when a line wraps');
+        const colorAt = (text: string): number => test.buffer().attrAt(test.locate(text).x, test.locate(text).y);
+        assert.equal(new Set([colorAt('Effect'), colorAt('Ends'), colorAt('Stop')]).size, 3);
+        assert.equal(view.text, 'Effect\nEnds every open session now\n\nStop it first');
+        view.text = 'plain';
+        await test.settle();
+        assert.ok(test.shows('plain') && !test.shows('Effect'));
+        assert.deepEqual(view.content, [{ text: 'plain' }]);
+        await test.stop();
+    });
+
     it('scroll and filter longer text', async () => {
         const view = new TextView({ text: `${items.join('\n')}\nthe end` });
         const { test } = await show(view);

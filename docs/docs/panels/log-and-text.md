@@ -61,12 +61,39 @@ Longer text to read. It wraps and scrolls.
 
 Besides the [common options](overview.md#common-options):
 
-| Option | Default | Meaning                                                                 |
-| ------ | ------- | ----------------------------------------------------------------------- |
-| `text` |         | The text                                                                |
-| `wrap` | `true`  | Wraps long lines. `false` keeps the lines as they are, for code or JSON |
+| Option    | Default | Meaning                                                                 |
+| --------- | ------- | ----------------------------------------------------------------------- |
+| `text`    |         | The text                                                                |
+| `wrap`    | `true`  | Wraps long lines. `false` keeps the lines as they are, for code or JSON |
+| `content` |         | Paragraphs with a look of their own, in place of `text`. Since 1.1      |
 
-Assign `text` or `data` to replace it. The command `cm.copy` copies the whole text while the view has the focus.
+Assign `text`, `content` or `data` to replace it. The command `cm.copy` copies the whole text while the view has the focus.
+
+### Headings and colours
+
+A paragraph in `content` is a text, or an object:
+
+| Property  | Meaning                                                            |
+| --------- | ------------------------------------------------------------------ |
+| `text`    | The text of the paragraph                                          |
+| `heading` | `true` for the colour of headings                                  |
+| `tone`    | [Colour with a meaning](../guide/themes.md#colours-with-a-meaning) |
+| `indent`  | Cells in front of every line of the paragraph                      |
+
+```ts
+const effects = new TextView({
+    title: 'Reset the password',
+    content: [
+        { text: 'What it does', heading: true },
+        { text: 'Sets a new password and ends every open session.', indent: 2 },
+        '',
+        { text: 'The server', heading: true },
+        { text: 'Can keep running.', indent: 2, tone: 'good' }
+    ]
+});
+```
+
+`text` holds the same as plain text, one line for each paragraph.
 
 To edit text, use a [`Memo`](../controls/text-fields.md#memo).
 

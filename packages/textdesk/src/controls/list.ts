@@ -10,6 +10,12 @@ export interface ListItem<V = unknown> {
     /** Text at the right edge. */
     note?: string;
     tone?: Tone;
+    /** Shows the note as a badge in this tone. */
+    noteTone?: Tone;
+    /** A line above a group of items. It can not be chosen. An empty text makes a gap. */
+    heading?: boolean;
+    /** Can be read but not used: Enter does nothing. */
+    disabled?: boolean;
 }
 
 export interface ListOptions<V = unknown> extends ListBaseOptions {
@@ -50,7 +56,7 @@ export class List<V = unknown> extends ListBase {
 
     protected override filterChanged(): void {
         const wanted = this.filter.toLowerCase();
-        this.shown = wanted ? this.all.filter(item => `${item.text} ${item.note ?? ''}`.toLowerCase().includes(wanted)) : this.all;
+        this.shown = wanted ? this.all.filter(item => !item.heading && `${item.text} ${item.note ?? ''}`.toLowerCase().includes(wanted)) : this.all;
     }
 
     /** The current item, or null when the list is empty. */
@@ -83,6 +89,14 @@ export class List<V = unknown> extends ListBase {
         return this.shown[index]?.text ?? '';
     }
 
+    protected override canSelect(index: number): boolean {
+        return !this.shown[index]?.heading;
+    }
+
+    protected override activate(): boolean {
+        return this.selected?.disabled ? true : super.activate();
+    }
+
     protected override get marksRow(): boolean {
         return this.onSelect !== null;
     }
@@ -95,10 +109,12 @@ export class List<V = unknown> extends ListBase {
         const item = this.shown[index];
         const { width } = canvas;
         const note = item.note ?? '';
-        const text = attr ?? (item.tone ? canvas.tone(item.tone, colors.text) : colors.text);
+        const plain = item.disabled ? colors.disabled : item.heading ? colors.muted : colors.text;
+        const text = attr ?? (item.tone ? canvas.tone(item.tone, plain) : plain);
         canvas.text(1, y, item.text, text, width - 2 - (note ? textWidth(note) + 1 : 0));
         if (note) {
-            canvas.textRight(width - 1, y, note, attr ?? colors.muted);
+            const badge = item.noteTone && !item.disabled ? canvas.badge(item.noteTone) : null;
+            canvas.textRight(width - 1, y, note, attr ?? badge ?? (item.disabled ? colors.disabled : colors.muted));
         }
     }
 }

@@ -23,6 +23,7 @@ export interface ListColors {
     strong: Attr;
     muted: Attr;
     heading: Attr;
+    disabled: Attr;
     current: Attr;
     marked: Attr;
     divider: Attr;
@@ -55,6 +56,23 @@ export abstract class ListBase extends View {
     /** Text that typing a letter jumps to. */
     protected searchText(_index: number): string {
         return '';
+    }
+
+    /** Whether a row can be the current one. The others, such as headings, are passed over. */
+    protected canSelect(_index: number): boolean {
+        return true;
+    }
+
+    /** The nearest row that can be the current one: in the direction of `step` first, then in the other. -1 when there is none. */
+    #nearest(index: number, step: 1 | -1): number {
+        for (const direction of [step, -step]) {
+            for (let i = index; i >= 0 && i < this.count; i += direction) {
+                if (this.canSelect(i)) {
+                    return i;
+                }
+            }
+        }
+        return -1;
     }
 
     /** Called when the filter has changed. */
@@ -98,11 +116,16 @@ export abstract class ListBase extends View {
 
     /** Keeps the current row and the scroll position valid after a change. */
     protected settle(): void {
-        this.row = this.count ? clamp(this.row, 0, this.count - 1) : -1;
+        this.row = this.count ? this.#nearest(clamp(this.row, 0, this.count - 1), 1) : -1;
         const visible = this.visibleRows;
         // Without a height nothing is visible yet, and there is no position that would show the row
         if (this.row >= 0 && visible > 0) {
-            this.top = clamp(this.top, this.row - visible + 1, this.row);
+            // The heading above the row comes along, as far as there is room for it
+            let first = this.row;
+            while (first > 0 && !this.canSelect(first - 1) && this.row - first + 1 < visible) {
+                first--;
+            }
+            this.top = clamp(this.top, this.row - visible + 1, first);
         }
         this.top = clamp(this.top, 0, Math.max(0, this.count - visible));
         this.invalidate();
@@ -113,7 +136,7 @@ export abstract class ListBase extends View {
     }
 
     protected moveTo(index: number): void {
-        const next = this.count ? clamp(index, 0, this.count - 1) : -1;
+        const next = this.count ? this.#nearest(clamp(index, 0, this.count - 1), index < this.row ? -1 : 1) : -1;
         if (next !== this.row) {
             this.row = next;
             this.settle();
@@ -170,7 +193,7 @@ export abstract class ListBase extends View {
         const wanted = letter.toLowerCase();
         for (let i = 1; i <= this.count; i++) {
             const index = (this.row + i) % this.count;
-            if (this.searchText(index).toLowerCase().startsWith(wanted)) {
+            if (this.canSelect(index) && this.searchText(index).toLowerCase().startsWith(wanted)) {
                 this.moveTo(index);
                 return true;
             }
@@ -226,7 +249,7 @@ export abstract class ListBase extends View {
         const visible = this.visibleRows;
         this.top = clamp(position, 0, Math.max(0, this.count - visible));
         // The current row stays on the screen
-        const row = clamp(this.row, this.top, this.top + visible - 1);
+        const row = this.#nearest(clamp(this.row, this.top, this.top + visible - 1), this.row < this.top ? 1 : -1);
         if (row !== this.row) {
             this.row = row;
             this.rowChanged();
@@ -253,7 +276,7 @@ export abstract class ListBase extends View {
             this.scrollTo(scrollBarTarget(row, this.visibleRows, scroll, event.action === 'drag'));
             return true;
         }
-        if (row >= 0 && row < this.visibleRows && this.top + row < this.count) {
+        if (row >= 0 && row < this.visibleRows && this.top + row < this.count && this.canSelect(this.top + row)) {
             this.moveTo(this.top + row);
             if (event.clicks === 2) {
                 this.activate();
@@ -276,6 +299,7 @@ export abstract class ListBase extends View {
                 strong: list.value,
                 muted: list.text,
                 heading: list.value,
+                disabled: list.disabled,
                 current: list.current,
                 marked: list.marked,
                 divider: list.divider

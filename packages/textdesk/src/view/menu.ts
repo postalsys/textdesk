@@ -3,6 +3,8 @@ import type { KeyEvent, MouseEvent } from '../core/events.js';
 import { clamp } from '../core/geometry.js';
 import { hotkeyOf, isHotkey, labelWidth } from '../core/hot.js';
 import { normalizeKey } from '../core/keys.js';
+import type { Tone } from '../core/theme.js';
+import type { Attr } from '../term/colors.js';
 import { textWidth } from '../term/width.js';
 import type { Application } from './application.js';
 import type { Canvas } from './canvas.js';
@@ -303,10 +305,18 @@ export class MenuPopup extends View {
     }
 }
 
+/** A short text at the right end of the menu bar, such as the state of a server. */
+export interface MenuBadge {
+    text: string;
+    /** Colour with a meaning for the background. Without one the text looks like the bar. */
+    tone?: Tone;
+}
+
 /** The line at the top with pull-down menus. It folds into one item when the terminal is too narrow. */
 export class MenuBar extends View {
     readonly menu = new Menu();
     private openIndex = -1;
+    #badges: readonly MenuBadge[] = [];
 
     /** Adds a pull-down menu. */
     sub(label: string, fill: ((menu: Menu) => unknown) | Menu, options: MenuItemOptions = {}): this {
@@ -318,6 +328,16 @@ export class MenuBar extends View {
     item(label: string, command: Command, key = '', options: MenuItemOptions = {}): this {
         this.menu.item(label, command, key, options);
         return this;
+    }
+
+    /** Texts at the right end. When there is no room for all of them, the first ones are left out. */
+    get badges(): readonly MenuBadge[] {
+        return this.#badges;
+    }
+
+    set badges(badges: readonly MenuBadge[]) {
+        this.#badges = badges;
+        this.invalidate();
     }
 
     /** True when the menus do not fit side by side. */
@@ -402,5 +422,21 @@ export class MenuBar extends View {
             canvas.fill(x, 0, labelWidth(item.label) + 2, 1, text);
             canvas.label(x + 1, 0, item.label, text, open ? colors.currentHot : colors.hot);
         });
+        this.drawBadges(canvas, colors.text);
+    }
+
+    private drawBadges(canvas: Canvas, plain: Attr): void {
+        const start = this.position(this.entries.length);
+        let end = this.width - 1;
+        for (const { text, tone } of [...this.#badges].reverse()) {
+            const width = textWidth(text) + 2;
+            if (end - width < start) {
+                return;
+            }
+            const attr = tone ? canvas.badge(tone) : plain;
+            canvas.fill(end - width, 0, width, 1, attr);
+            canvas.text(end - width + 1, 0, text, attr);
+            end -= width;
+        }
     }
 }

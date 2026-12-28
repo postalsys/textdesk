@@ -17,12 +17,15 @@ Lines of text, one of them current.
 
 An item is a text, or an object:
 
-| Property | Default  | Meaning                                                            |
-| -------- | -------- | ------------------------------------------------------------------ |
-| `text`   |          | The text                                                           |
-| `value`  | the text | What the item stands for                                           |
-| `note`   |          | Text at the right edge                                             |
-| `tone`   |          | [Colour with a meaning](../guide/themes.md#colours-with-a-meaning) |
+| Property   | Default  | Meaning                                                                 |
+| ---------- | -------- | ----------------------------------------------------------------------- |
+| `text`     |          | The text                                                                |
+| `value`    | the text | What the item stands for                                                |
+| `note`     |          | Text at the right edge                                                  |
+| `tone`     |          | [Colour with a meaning](../guide/themes.md#colours-with-a-meaning)      |
+| `noteTone` |          | Shows the note as a badge in this tone. Since 1.1                       |
+| `heading`  | `false`  | A line above a group of items, see below. Since 1.1                     |
+| `disabled` | `false`  | The item can be highlighted and read, but Enter does nothing. Since 1.1 |
 
 Besides the [common options](overview.md#common-options), a list has `items` and `onSelect`, which is called with the item that becomes the current one.
 
@@ -33,6 +36,29 @@ Besides the [common options](overview.md#common-options), a list has `items` and
 | `selected` | The current item as an object, or `null`                |
 
 A list with `onSelect` shows its current row also while the focus is elsewhere, because other parts of the screen may depend on it.
+
+### Groups
+
+An item with `heading` is a line between the items. Keys, clicks and typed letters pass over it, it is never `selected`, and a filter leaves it out. With an empty text it makes a gap.
+
+```ts
+const tasks = new List({
+    title: 'Tasks',
+    items: [
+        { text: 'Sign-in', heading: true },
+        { text: '  Reset the password', value: 'password' },
+        { text: '', heading: true },
+        { text: 'Accounts', heading: true },
+        {
+            text: '  Start paused accounts',
+            value: 'start',
+            note: '3',
+            noteTone: 'warning'
+        },
+        { text: '  Remove all accounts', value: 'remove', disabled: true }
+    ]
+});
+```
 
 In a dialog, a `List` is a [control](../controls/choices.md#list) that holds the chosen value.
 
