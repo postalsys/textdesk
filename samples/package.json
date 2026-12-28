@@ -1,0 +1,11 @@
+{
+    "name": "textdesk-samples",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "textdesk": "*"
+    }
+}

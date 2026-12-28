@@ -1,0 +1,65 @@
+{
+    "form": "Controls",
+    "title": "Every Control",
+    "size": [72, 21],
+    "resizable": true,
+    "controls": [
+        { "type": "input", "name": "email", "label": "~E~mail", "at": [14, 2], "width": 22, "kind": "email", "placeholder": "name@example.com" },
+        { "type": "password", "name": "password", "label": "~P~assword", "at": [14, 4], "width": 22, "help": "Shown as dots, and never copied" },
+        { "type": "input", "name": "port", "label": "P~o~rt", "at": [14, 6], "width": 8, "kind": "integer", "min": 1, "max": 65535, "value": "993" },
+        {
+            "type": "combo",
+            "name": "security",
+            "label": "~S~ecurity",
+            "at": [14, 8],
+            "width": 22,
+            "options": ["TLS", "STARTTLS", { "label": "None", "value": "none" }]
+        },
+        {
+            "type": "checks",
+            "name": "include",
+            "label": "I~n~clude",
+            "labelAt": [40, 2],
+            "at": [40, 3],
+            "width": 28,
+            "anchor": ["left", "right"],
+            "options": ["~A~ccounts", "Setti~n~gs", "Access to~k~ens"],
+            "value": ["Accounts"]
+        },
+        {
+            "type": "radio",
+            "name": "format",
+            "label": "File ~t~ype",
+            "labelAt": [40, 7],
+            "at": [40, 8],
+            "width": 28,
+            "anchor": ["left", "right"],
+            "options": ["Encr~y~pted", "~R~eadable JSON"]
+        },
+        {
+            "type": "memo",
+            "name": "notes",
+            "label": "Note~s~",
+            "labelAt": [3, 10],
+            "at": [3, 11],
+            "width": 33,
+            "height": 4,
+            "anchor": ["left", "top", "bottom"],
+            "value": "Several lines of text.\nLong lines wrap."
+        },
+        {
+            "type": "list",
+            "name": "theme",
+            "label": "T~h~eme",
+            "labelAt": [40, 10],
+            "at": [40, 11],
+            "width": 28,
+            "height": 4,
+            "anchor": ["left", "right", "top", "bottom"],
+            "options": ["Borland", "Black and white", "Monochrome", "High contrast", "Another one"]
+        },
+        { "type": "checkbox", "name": "backup", "label": "Keep a ~b~ackup", "at": [3, 16], "width": 33, "anchor": ["bottom"], "value": true },
+        { "type": "button", "label": "O~K~", "at": [22, 18], "width": 13, "command": "ok", "default": true, "anchor": ["bottom"] },
+        { "type": "button", "label": "Cancel", "at": [38, 18], "width": 13, "command": "cancel", "anchor": ["bottom"] }
+    ]
+}

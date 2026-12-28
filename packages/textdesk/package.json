@@ -1,0 +1,65 @@
+{
+    "name": "textdesk",
+    "version": "0.0.0",
+    "description": "Text user interface framework for dashboards and control panels, in the style of Borland Turbo Vision",
+    "type": "module",
+    "main": "./dist/cjs/index.js",
+    "types": "./dist/cjs/index.d.ts",
+    "bin": {
+        "textdesk": "./dist/esm/cli.js"
+    },
+    "exports": {
+        ".": {
+            "import": "./dist/esm/index.js",
+            "require": "./dist/cjs/index.js"
+        },
+        "./testing": {
+            "import": "./dist/esm/testing/index.js",
+            "require": "./dist/cjs/testing/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "build": "node ../../scripts/build.js",
+        "typecheck": "tsc -p tsconfig.json",
+        "test": "node --import tsx --test --test-timeout=30000 \"test/**/*.test.ts\"",
+        "test:coverage": "c8 node --import tsx --test --test-timeout=30000 \"test/**/*.test.ts\"",
+        "test:cjs": "NODE_OPTIONS=--no-experimental-require-module node test/package/cjs-smoke.cjs",
+        "prepack": "node ../../scripts/build.js && cp ../../LICENSE ."
+    },
+    "keywords": [
+        "tui",
+        "terminal",
+        "turbo-vision",
+        "borland",
+        "dashboard",
+        "console",
+        "text-ui",
+        "widgets",
+        "cli"
+    ],
+    "author": "Postal Systems OÜ",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/postalsys/textdesk.git",
+        "directory": "packages/textdesk"
+    },
+    "bugs": {
+        "url": "https://github.com/postalsys/textdesk/issues"
+    },
+    "homepage": "https://github.com/postalsys/textdesk",
+    "devDependencies": {
+        "@xterm/addon-unicode-graphemes": "0.4.0",
+        "@xterm/headless": "6.0.0"
+    },
+    "engines": {
+        "node": ">=22.0.0"
+    }
+}
