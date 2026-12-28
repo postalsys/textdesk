@@ -11,13 +11,16 @@ permissions:
     issues: write
 
 # release-please opens or updates the release pull request on every push to master. Merging that pull
-# request creates the releases, and the publish job then puts both packages on npm.
+# request creates a draft release of each package. Then both packages go to npm, the binaries of the
+# designer are built, signed, tested and uploaded, and the last job publishes the releases.
 jobs:
     release_please:
         name: Create or prepare release
         runs-on: ubuntu-latest
         outputs:
             releases_created: ${{ steps.release.outputs.releases_created }}
+            framework_tag: ${{ steps.release.outputs['packages/textdesk--tag_name'] }}
+            designer_tag: ${{ steps.release.outputs['packages/designer--tag_name'] }}
         steps:
             - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
               id: release
@@ -47,3 +50,46 @@ jobs:
               working-directory: packages/textdesk
             - run: npm publish --provenance --access public
               working-directory: packages/designer
+
+    # The releases are drafts that nobody else sees until the binaries are built, signed and tested.
+    # When a job fails they stay drafts, and "Re-run failed jobs" continues
+    binaries:
+        needs: release_please
+        if: needs.release_please.outputs.releases_created == 'true'
+        uses: ./.github/workflows/binaries.yml
+        permissions:
+            # uploading to the draft release
+            contents: write
+            # the identity Azure signs the Windows binary for
+            id-token: write
+        # Without this the secrets of the release-signing environment are empty in there
+        secrets: inherit
+        with:
+            sign: true
+            release: ${{ needs.release_please.outputs.designer_tag }}
+
+    # Last, so that no release names a version that is missing from npm or the downloads
+    publish_release:
+        name: Publish the releases
+        needs: [release_please, publish, binaries]
+        if: needs.release_please.outputs.releases_created == 'true'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: write
+        steps:
+            - name: Check the uploaded files and publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  FRAMEWORK_TAG: ${{ needs.release_please.outputs.framework_tag }}
+                  DESIGNER_TAG: ${{ needs.release_please.outputs.designer_tag }}
+              run: |
+                  gh release download "$DESIGNER_TAG" --pattern hashes.txt
+                  sed -n 's/^SHA2-256(\(.*\))= \([0-9a-f]*\)$/\1 sha256:\2/p' hashes.txt | sort >signed.txt
+                  gh release view "$DESIGNER_TAG" --json assets --jq '.assets[] | select(.name != "hashes.txt") | "\(.name) \(.digest)"' | sort >uploaded.txt
+                  [ -s signed.txt ]
+                  diff signed.txt uploaded.txt || { echo "::error::The files on the release are not the ones in hashes.txt"; exit 1; }
+                  gh release edit "$FRAMEWORK_TAG" --draft=false --latest=false
+                  # The one with the files is "latest", so that releases/latest/download/ always finds them
+                  gh release edit "$DESIGNER_TAG" --draft=false --latest

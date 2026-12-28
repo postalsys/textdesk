@@ -10,6 +10,7 @@
     ],
     "scripts": {
         "build": "npm run build --workspaces --if-present",
+        "build-source": "node scripts/build-designer-source.js",
         "typecheck": "npm run typecheck --workspaces --if-present",
         "lint": "npm run build && npm run typecheck && npm run types:check && eslint .",
         "lint:fix": "eslint . --fix",

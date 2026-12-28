@@ -50,6 +50,20 @@
     "dependencies": {
         "textdesk": "1.0.0"
     },
+    "devDependencies": {
+        "resedit": "3.1.1"
+    },
+    "pkg": {
+        "assets": [
+            "LICENSE"
+        ],
+        "targets": [
+            "node24-linux-x64",
+            "node24-macos-arm64",
+            "node24-win-x64"
+        ],
+        "outputPath": "ee-dist"
+    },
     "engines": {
         "node": ">=22.0.0"
     }

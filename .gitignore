@@ -9,3 +9,4 @@ dist
 packages/*/src/package-info.ts
 packages/*/LICENSE
 out
+ee-dist

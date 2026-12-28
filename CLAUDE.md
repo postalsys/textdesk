@@ -38,4 +38,14 @@ Rules that are easy to break:
 
 `npm run build`, `npm test`, `npm run lint` (build, type check, generated types, ESLint), `npm run format`. One file: `node --import tsx --test test/view/application.test.ts` in the package.
 
-Node.js 22 is the minimum, and `@types/node` stays on 22.x. Releases are made with release-please: a `fix:` or `feat:` commit on master updates the release pull request, and merging that publishes both packages.
+Node.js 22 is the minimum, and `@types/node` stays on 22.x.
+
+## Releases
+
+Releases are made with release-please: a `fix:` or `feat:` commit on master updates the release pull request. Merging it is the only manual step, and it publishes. `release.yaml` creates a draft release per package, puts both on npm, calls `binaries.yml` and publishes the drafts at the end, the designer as "latest", so that `releases/latest/download/` finds its files. When a job fails the releases stay drafts, and "Re-run failed jobs" continues.
+
+- **Only the designer has binaries** (`textdesk-designer-arm.pkg`, `.exe`, `.tar.gz`), built with `@yao-pkg/pkg`. `gh workflow run binaries.yml` builds and tests them without signing.
+- pkg needs one package in one folder. `scripts/build-designer-source.js` (`npm run build-source`) makes it from a clean copy of the repository and deletes the rest of that copy.
+- The scripts in `.github/release/` are the same files in EmailEngine, mailauth, pubface, eml-lint and pending-dns, so change them together. `check-binary.sh` and `check-designer.py`, which uses the designer in a pseudo-terminal, are our own.
+- **Signing:** the secrets are in the `release-signing` environment, filled by `setup-github-signing.sh postalsys/textdesk` of `emailengine-api` on the MacBook. A job that names one of them, or asks for `id-token`, runs nothing from npm and stays on a runner of GitHub.
+- `draft` and `force-tag-creation` in `release-please-config.json` are needed for all of this.

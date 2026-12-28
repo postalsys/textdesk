@@ -1,5 +1,7 @@
 {
     "release-type": "node",
+    "draft": true,
+    "force-tag-creation": true,
     "pull-request-title-pattern": "chore${scope}: release ${version} [skip-ci]",
     "separate-pull-requests": false,
     "packages": {
