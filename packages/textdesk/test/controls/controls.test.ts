@@ -217,6 +217,22 @@ describe('Choices', () => {
 });
 
 describe('Lists', () => {
+    it('start at the first item when there are more than fit', async () => {
+        const items = ['one', 'two', 'three', 'four', 'five'];
+        for (const [value, first, last] of [
+            [null, 'one', 'three'],
+            ['four', 'two', 'four']
+        ] as const) {
+            const list = new List<string>({ items });
+            list.value = value;
+            list.setBounds(0, 0, 20, 3);
+            const { test } = await show(list);
+            const shown = items.filter(item => test.shows(item));
+            assert.deepEqual([shown[0], shown.at(-1), shown.length], [first, last, 3]);
+            await test.stop();
+        }
+    });
+
     const items = Array.from({ length: 50 }, (_, i) => `item ${i}`);
 
     it('move, scroll, jump by letter and filter', async () => {

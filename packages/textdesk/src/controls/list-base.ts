@@ -100,7 +100,8 @@ export abstract class ListBase extends View {
     protected settle(): void {
         this.row = this.count ? clamp(this.row, 0, this.count - 1) : -1;
         const visible = this.visibleRows;
-        if (this.row >= 0) {
+        // Without a height nothing is visible yet, and there is no position that would show the row
+        if (this.row >= 0 && visible > 0) {
             this.top = clamp(this.top, this.row - visible + 1, this.row);
         }
         this.top = clamp(this.top, 0, Math.max(0, this.count - visible));
