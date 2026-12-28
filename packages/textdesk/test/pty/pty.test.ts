@@ -37,7 +37,8 @@ class Session {
         }
         let report = '';
         this.child.stderr!.on('data', data => (report += data));
-        this.ended = new Promise(resolve => this.child.on('close', () => resolve(JSON.parse(report || '{}') as Ending)));
+        // The emulator draws in the background, so the last output may not be on its screen yet when the program ends
+        this.ended = new Promise(resolve => this.child.on('close', () => this.emulator.write('', () => resolve(JSON.parse(report || '{}') as Ending))));
     }
 
     send(message: object): void {
