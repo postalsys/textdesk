@@ -19,10 +19,14 @@ export interface RendererOptions {
     splitEmoji?: boolean;
     /** The terminal gives symbols with an emoji mark one cell, so they are drawn without the mark. */
     narrowSymbols?: boolean;
+    /** The terminal has no flags of two cells, so their letters are drawn. */
+    flagLetters?: boolean;
 }
 
 // Unchanged cells shorter than this are cheaper to write again than to jump over
 const MAX_GAP = 4;
+
+const FLAG = /^\p{Regional_Indicator}{2}$/u;
 
 /** True for characters made of several code points, such as a heart with an emoji mark or a flag. */
 const isComposed = (char: string): boolean => char.length > ((char.codePointAt(0) ?? 0) > 0xffff ? 2 : 1);
@@ -126,6 +130,9 @@ export class Renderer {
 
     /** The form of a composed character that the terminal draws in the cells it has been given. */
     private simplify(char: string): string {
+        if (this.options.flagLetters && FLAG.test(char)) {
+            return Array.from(char, letter => String.fromCharCode((letter.codePointAt(0) ?? 0) - 0x1f1e6 + 65)).join('');
+        }
         const joiner = this.options.splitEmoji ? char.indexOf('\u200d') : -1;
         const first = joiner > 0 ? char.slice(0, joiner) : char;
         return this.options.narrowSymbols ? first.replace('\ufe0f', '') : first;

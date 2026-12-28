@@ -6,6 +6,7 @@ import type { Capabilities } from './terminal.js';
 const FRAME_CHARACTERS = '═║░█▏■▲';
 const JOINED_EMOJI = '👩\u200d💻';
 const WIDE_SYMBOL = '❤\ufe0f';
+const FLAG = '\u{1f1ea}\u{1f1ea}';
 
 /** Writes a text at the start of a line and asks where the cursor is afterwards. */
 const measure = (text: string): string => `${moveTo(0, 0)}${text}${CSI}6n`;
@@ -19,7 +20,7 @@ const modeQuery = (mode: number): string => `${CSI}?${mode}$p`;
 export const PROBE =
     `${CSI}>0q${CSI}?u${modeQuery(2026)}${modeQuery(2048)}` +
     `${CSI}38;2;1;2;3m${ESC}P$qm${ST}${resetStyle}` +
-    `${measure(FRAME_CHARACTERS)}${measure(JOINED_EMOJI)}${measure(WIDE_SYMBOL)}${CSI}c`;
+    `${measure(FRAME_CHARACTERS)}${measure(JOINED_EMOJI)}${measure(WIDE_SYMBOL)}${measure(FLAG)}${CSI}c`;
 
 /** The answer to the last question of the probe. */
 export const isProbeEnd = (reply: string): boolean => /^\x1b\[\?[\d;]*c$/.test(reply);
@@ -64,6 +65,7 @@ export function readCapabilities(replies: readonly string[], env: NodeJS.Process
         narrowFrames: takes(0, FRAME_CHARACTERS.length),
         joinedEmoji: takes(1, 2),
         wideSymbols: takes(2, 2),
+        flags: takes(3, 2),
         name
     };
 }

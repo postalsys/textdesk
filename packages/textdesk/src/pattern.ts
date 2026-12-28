@@ -120,7 +120,8 @@ class Facts extends View {
             ['Size reports', yes(capabilities.resizeReports)],
             ['Narrow frames', yes(capabilities.narrowFrames)],
             ['Joined emoji', yes(capabilities.joinedEmoji)],
-            ['Wide symbols', yes(capabilities.wideSymbols)]
+            ['Wide symbols', yes(capabilities.wideSymbols)],
+            ['Flags', yes(capabilities.flags)]
         ] as const;
         facts.forEach(([label, value], y) => {
             canvas.text(1, y, label, colors.muted);

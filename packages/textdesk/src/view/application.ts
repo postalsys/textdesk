@@ -178,6 +178,7 @@ export class Application {
             uncertainWidth: !capabilities.narrowFrames,
             splitEmoji: !capabilities.joinedEmoji,
             narrowSymbols: !capabilities.wideSymbols,
+            flagLetters: !capabilities.flags,
             colors: this.#palette.colors
         });
         if (this.title) {

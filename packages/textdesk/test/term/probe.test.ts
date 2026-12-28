@@ -26,6 +26,7 @@ describe('readCapabilities', () => {
             narrowFrames: true,
             joinedEmoji: true,
             wideSymbols: true,
+            flags: true,
             name: 'rex 1.0.1'
         });
     });
@@ -42,8 +43,8 @@ describe('readCapabilities', () => {
     });
 
     it('notices terminals with other character widths', () => {
-        const { narrowFrames, joinedEmoji, wideSymbols } = readCapabilities(['\x1b[1;15R\x1b[1;5R\x1b[1;2R'], {});
-        assert.deepEqual([narrowFrames, joinedEmoji, wideSymbols], [false, false, false]);
+        const { narrowFrames, joinedEmoji, wideSymbols, flags } = readCapabilities(['\x1b[1;15R\x1b[1;5R\x1b[1;2R\x1b[1;5R'], {});
+        assert.deepEqual([narrowFrames, joinedEmoji, wideSymbols, flags], [false, false, false, false]);
     });
 
     it('refuses modes that are locked or unknown', () => {
@@ -58,7 +59,7 @@ describe('readCapabilities', () => {
 });
 
 describe('Composed emoji', () => {
-    const draw = (options: { splitEmoji?: boolean; narrowSymbols?: boolean }): string => {
+    const draw = (options: { splitEmoji?: boolean; narrowSymbols?: boolean; flagLetters?: boolean }): string => {
         const buffer = new ScreenBuffer(8, 1);
         buffer.write(0, 0, '👩‍💻❤️😀', 0x1f);
         return new Renderer({ depth: '16', sync: false, ...options }).render(buffer, null);
@@ -66,6 +67,12 @@ describe('Composed emoji', () => {
 
     it('are drawn as they are where the terminal can', () => {
         assert.ok(draw({}).includes('👩‍💻') && draw({}).includes('❤️'));
+    });
+
+    it('show the letters of a flag where there are no flags', () => {
+        const buffer = new ScreenBuffer(4, 1);
+        buffer.write(0, 0, '🇪🇪', 0x1f);
+        assert.ok(new Renderer({ depth: '16', sync: false, flagLetters: true }).render(buffer, null).includes('EE'));
     });
 
     it('are simplified where it can not, and keep their two cells', () => {

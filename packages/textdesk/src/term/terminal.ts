@@ -16,6 +16,8 @@ export interface Capabilities {
     joinedEmoji: boolean;
     /** Gives a symbol with an emoji mark, such as a red heart, two cells. */
     wideSymbols: boolean;
+    /** Shows a flag, which is made of two letters, in two cells. */
+    flags: boolean;
     /** Name and version, when the terminal tells them. */
     name: string;
 }
@@ -28,6 +30,7 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
     narrowFrames: true,
     joinedEmoji: true,
     wideSymbols: true,
+    flags: true,
     name: ''
 };
 
