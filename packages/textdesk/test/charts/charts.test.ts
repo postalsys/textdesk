@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BarList, BigNumber, Canvas, Columns, Gauge, ProgressBar, ScreenBuffer, shortNumber, Sparkline, themes, type View } from '../../src/index.js';
+import {
+    BarList,
+    BigNumber,
+    Canvas,
+    Color,
+    Columns,
+    foreground,
+    Gauge,
+    ProgressBar,
+    ScreenBuffer,
+    shortNumber,
+    Sparkline,
+    themes,
+    type View
+} from '../../src/index.js';
 
 /** Draws one view alone and returns its rows. */
 function draw(view: View, width: number, height: number, theme = themes.borland!): { rows: string[]; buffer: ScreenBuffer } {
@@ -66,6 +80,13 @@ describe('Charts', () => {
         assert.ok(draw(number, 20, 6).rows.some(row => row.includes('█ █ ▀▀█')));
         assert.ok(draw(number, 20, 2).rows.some(row => row.includes('42')));
         assert.ok(draw(new BigNumber({ data: 'ok' }), 20, 6).rows.some(row => row.includes('ok')));
+    });
+
+    it('draw a big number in its tone, and that of the data first', () => {
+        const colorOf = (number: BigNumber): number => foreground(draw(number, 20, 1).buffer.attrAt(9, 0));
+        assert.equal(colorOf(new BigNumber({ data: 42 })), Color.white);
+        assert.equal(colorOf(new BigNumber({ data: 42, tone: 'problem' })), Color.lightRed);
+        assert.equal(colorOf(new BigNumber({ data: { value: 42, tone: 'good' }, tone: 'problem' })), Color.lightGreen);
     });
 
     it('survive empty, negative and broken data in every size', () => {

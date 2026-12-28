@@ -66,7 +66,7 @@ board.view<Columns>('messages').summary = data => `${data.at(-1) ?? 0} in the la
 | `columns`   | [`Columns`](../panels/charts.md#columns)         | `max`, `tone`                      |
 | `sparkline` | [`Sparkline`](../panels/charts.md#sparkline)     | `tone`                             |
 | `gauge`     | [`Gauge`](../panels/charts.md#gauge)             |                                    |
-| `number`    | [`BigNumber`](../panels/charts.md#bignumber)     |                                    |
+| `number`    | [`BigNumber`](../panels/charts.md#bignumber)     | `tone`                             |
 | `table`     | [`Table`](../panels/table.md)                    | `columns` (required), `sort`, `id` |
 | `list`      | [`List`](../panels/lists-and-trees.md#list)      |                                    |
 | `tree`      | [`Tree`](../panels/lists-and-trees.md#tree)      |                                    |

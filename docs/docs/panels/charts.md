@@ -7,11 +7,11 @@ description: Reference for the BarList, Columns, Sparkline, Gauge and BigNumber 
 
 All charts have the [common options](overview.md#common-options) and these:
 
-| Option   | Default    | Meaning                                                                                                     |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `data`   |            | The values at the start                                                                                     |
-| `format` | short form | A function that turns a value into text. Without it, 9,999 stays as it is and 12,500 becomes `12.5k`        |
-| `tone`   | `'info'`   | [Colour with a meaning](../guide/themes.md#colours-with-a-meaning) for `BarList`, `Columns` and `Sparkline` |
+| Option   | Default                                  | Meaning                                                                                              |
+| -------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `data`   |                                          | The values at the start                                                                              |
+| `format` | short form                               | A function that turns a value into text. Without it, 9,999 stays as it is and 12,500 becomes `12.5k` |
+| `tone`   | `'info'`, and `'strong'` for `BigNumber` | [Colour with a meaning](../guide/themes.md#colours-with-a-meaning) for all charts except `Gauge`     |
 
 Enter or a double click sends the `command` of a chart. Without one, they zoom the panel.
 
@@ -122,12 +122,12 @@ One number that can be read from a distance.
 
 The data is a number, a text, or an object:
 
-| Property | Meaning                                           |
-| -------- | ------------------------------------------------- |
-| `value`  | A number, written with `format`, or a text        |
-| `label`  | What the number counts                            |
-| `note`   | A second line, such as the change since yesterday |
-| `tone`   | Colour of the number, `strong` when left out      |
+| Property | Meaning                                                  |
+| -------- | -------------------------------------------------------- |
+| `value`  | A number, written with `format`, or a text               |
+| `label`  | What the number counts                                   |
+| `note`   | A second line, such as the change since yesterday        |
+| `tone`   | Colour of the number, instead of the `tone` of the chart |
 
 Large digits need three rows for the number and one for each line below. They exist for digits, spaces and `, . - : %`. A value with other characters, or a panel that is too small, shows the value as plain text.
 

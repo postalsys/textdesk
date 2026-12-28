@@ -113,7 +113,7 @@ const DIGITS: Record<string, readonly [string, string, string]> = {
 /** One number in large digits, readable from a distance. In a small panel it is plain text. */
 export class BigNumber extends Chart<BigNumberData | number | string> {
     constructor(options: ChartOptions<BigNumberData | number | string> = {}) {
-        super(options, '');
+        super({ tone: 'strong', ...options }, '');
     }
 
     override minSize(): { width: number; height: number } {
@@ -124,7 +124,7 @@ export class BigNumber extends Chart<BigNumberData | number | string> {
         const { data } = this;
         const item: BigNumberData = typeof data === 'object' ? data : { value: data };
         const text = typeof item.value === 'number' ? this.format(item.value) : item.value;
-        const attr = canvas.tone(item.tone ?? 'strong');
+        const attr = canvas.tone(item.tone ?? this.tone);
         const lines = [item.label, item.note].filter(line => line);
         const large = [...text].every(char => char in DIGITS);
         const width = [...text].reduce((sum, char) => sum + (DIGITS[char]?.[0].length ?? 0) + 1, -1);
