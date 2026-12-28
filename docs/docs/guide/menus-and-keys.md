@@ -60,6 +60,8 @@ A view with a `contextMenu` opens it on a click with the right mouse button:
 
 ![The context menu of a table](/img/screenshots/context-menu.png)
 
+Tables, lists and trees first move to the row under the pointer, so a handler finds the row that the menu was opened for in `selected`.
+
 `app.openMenu(menu, x, y)` opens a menu at any point of the screen.
 
 ## The status line

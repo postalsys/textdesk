@@ -225,10 +225,12 @@ describe('Application', () => {
         await test.stop();
     });
 
-    it('opens a context menu with the right button', async () => {
+    it('opens a context menu with the right button, for the row under it', async () => {
         const test = await start();
         test.app.queues.contextMenu = new Menu().item('~P~urge', 'delete');
-        await test.clickText('submit', { button: 'right' });
+        await test.clickText('submit', { button: 'right', clicks: 2 });
+        assert.equal(test.app.queues.selected?.queue, 'submit');
+        assert.deepEqual(test.app.calls, [], 'two clicks with this button do not open the row');
         await test.clickText('Purge');
         assert.deepEqual(test.app.calls, ['delete']);
         await test.stop();

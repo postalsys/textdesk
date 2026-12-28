@@ -152,7 +152,7 @@ export const scenes: Record<string, Scene> = {
             await camera.press('Alt+f', 'ArrowDown', 'ArrowRight');
             await camera.save('submenu');
             await camera.press('Escape', 'Escape');
-            await camera.click('liis@', { button: 'right' });
+            await camera.click('mari@', { button: 'right' });
             await camera.save('context-menu');
         }
     },

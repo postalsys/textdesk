@@ -857,6 +857,9 @@ export class Application {
     #openContextMenu(target: View, event: MouseEvent): boolean {
         for (let view: View | null = target; view; view = view.parent) {
             if (view.contextMenu) {
+                // The view hears about the click first, so that a list moves to the row that the menu is for. It is a
+                // single click however fast it came, because a double click would open the row
+                this.#sendMouse(target, { ...event, clicks: 1 });
                 this.openMenu(view.contextMenu, event.x, event.y);
                 return true;
             }
