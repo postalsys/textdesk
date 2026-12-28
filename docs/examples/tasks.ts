@@ -47,7 +47,7 @@ class Tasks extends Application {
             {
                 text: '  Start paused accounts',
                 value: 'start',
-                note: ' 3 ',
+                note: '3',
                 noteTone: 'warning'
             },
             { text: '  Remove all accounts', value: 'remove', disabled: true }

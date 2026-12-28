@@ -86,7 +86,8 @@ export class List<V = unknown> extends ListBase {
     }
 
     protected override searchText(index: number): string {
-        return this.shown[index]?.text ?? '';
+        // Items below a heading are often indented
+        return this.shown[index]?.text.trimStart() ?? '';
     }
 
     protected override canSelect(index: number): boolean {
@@ -108,7 +109,8 @@ export class List<V = unknown> extends ListBase {
     protected drawRow(canvas: Canvas, index: number, y: number, colors: ListColors, attr: Attr | null): void {
         const item = this.shown[index];
         const { width } = canvas;
-        const note = item.note ?? '';
+        // A badge has a cell of its colour on each side
+        const note = item.note && item.noteTone ? ` ${item.note} ` : (item.note ?? '');
         const plain = item.disabled ? colors.disabled : item.heading ? colors.muted : colors.text;
         const text = attr ?? (item.tone ? canvas.tone(item.tone, plain) : plain);
         canvas.text(1, y, item.text, text, width - 2 - (note ? textWidth(note) + 1 : 0));

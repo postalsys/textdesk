@@ -6,6 +6,7 @@ import type { CursorState } from '../screen/renderer.js';
 import type { Attr } from '../term/colors.js';
 import { textWidth } from '../term/width.js';
 import type { Canvas } from '../view/canvas.js';
+import type { Menu } from '../view/menu.js';
 import { drawScrollBar, scrollBarTarget, type ScrollState } from '../view/scroll.js';
 import { View, type ViewOptions } from '../view/view.js';
 
@@ -283,6 +284,13 @@ export abstract class ListBase extends View {
             }
         }
         return true;
+    }
+
+    /** The menu is for a row, so there is none on a heading: it would act on the row that was current before. */
+    override contextMenuAt(_x: number, y: number): Menu | null {
+        const row = y - this.headerRows;
+        const index = this.top + row;
+        return row >= 0 && row < this.visibleRows && index < this.count && !this.canSelect(index) ? null : this.contextMenu;
     }
 
     /** Shows which row is the current one while the focus is elsewhere. Only useful when something else depends on that row. */

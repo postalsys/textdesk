@@ -132,6 +132,11 @@ export abstract class View {
         this.app?.execute(command, data, this);
     }
 
+    /** The menu for the right button at a point of the view, or null when there is none for that place. */
+    contextMenuAt(_x: number, _y: number): Menu | null {
+        return this.contextMenu;
+    }
+
     /** Position of a point of this view on the screen. */
     toScreen(x: number, y: number): { x: number; y: number } {
         const origin = this.parent?.childOrigin(this) ?? { x: this.x, y: this.y };

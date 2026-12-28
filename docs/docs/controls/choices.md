@@ -78,7 +78,7 @@ The [list of the panels](../panels/lists-and-trees.md#list) also works as a cont
 
 ```
 
-It has `items` instead of `options`, and `onSelect` instead of `onChange`. It is not part of `getValues()` and `validate()` of a dialog: read `target.value`. In a [form file](../designer/forms.md), its value is part of `values` like all others.
+It has `items` instead of `options`, and `onSelect` instead of `onChange`. It is not part of `getValues()` and `validate()` of a dialog: read `target.value`. An item with `disabled` can still be highlighted, so check `selected` when the choice matters. In a [form file](../designer/forms.md), its value is part of `values` like all others.
 
 ## See Also
 

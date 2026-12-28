@@ -13,6 +13,7 @@ import {
     List,
     LogView,
     Memo,
+    Menu,
     RadioGroup,
     Table,
     TextView,
@@ -368,6 +369,32 @@ describe('Lists', () => {
             await test.clickText('Sign-in', { button: 'right' });
             assert.equal(list.value, 'browse');
             assert.ok(!chosen.includes(undefined), 'a heading is never the chosen item');
+            await test.stop();
+        });
+
+        it('open no context menu on a heading, and find indented items by their first letter', async () => {
+            const deleted: unknown[] = [];
+            const list = new List({
+                items: [
+                    { text: 'Group', heading: true },
+                    { text: '  First', value: 1 },
+                    { text: 'Other', heading: true },
+                    { text: '  Second', value: 2, note: '3', noteTone: 'warning' }
+                ],
+                contextMenu: new Menu().item('~D~elete', 'delete')
+            });
+            const { test } = await show(list);
+            test.app.commands = { delete: () => deleted.push(list.value) };
+            await test.clickText('Other', { button: 'right' });
+            assert.ok(!test.shows('Delete'));
+            await test.clickText('Second', { button: 'right' });
+            await test.press('d');
+            assert.deepEqual(deleted, [2]);
+            await test.press('f');
+            assert.equal(list.value, 1);
+            const { x, y } = test.locate('3');
+            const colors = [x - 1, x, x + 1].map(at => test.buffer().attrAt(at, y));
+            assert.equal(new Set(colors).size, 1, 'a badge has a cell on each side');
             await test.stop();
         });
 

@@ -41,7 +41,7 @@ In a dialog, a `List` is a [control](../controls/choices.md#list) that holds the
 
 ### Groups
 
-An item with `heading` is a line between the items. Keys, clicks and typed letters pass over it, it is never `selected`, and a filter leaves it out. With an empty text it makes a gap.
+An item with `heading` is a line between the items. Keys, clicks and typed letters pass over it, it is never `selected`, a right click on it opens no context menu, and a filter leaves it out. With an empty text it makes a gap.
 
 ```ts file=tasks.ts#groups
 
