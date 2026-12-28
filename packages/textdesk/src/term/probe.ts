@@ -65,7 +65,9 @@ export function readCapabilities(replies: readonly string[], env: NodeJS.Process
         narrowFrames: takes(0, FRAME_CHARACTERS.length),
         joinedEmoji: takes(1, 2),
         wideSymbols: takes(2, 2),
-        flags: takes(3, 2),
+        // Terminal on macOS reports the right width for a flag and draws it too narrow, which moves the rest of
+        // the line. It does the same with joined emoji, where it can be measured
+        flags: takes(3, 2) && takes(1, 2),
         name
     };
 }

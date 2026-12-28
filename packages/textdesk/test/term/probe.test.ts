@@ -47,6 +47,11 @@ describe('readCapabilities', () => {
         assert.deepEqual([narrowFrames, joinedEmoji, wideSymbols, flags], [false, false, false, false]);
     });
 
+    it('does not trust the width of a flag where emoji are not joined, as in Terminal on macOS', () => {
+        const { joinedEmoji, flags } = readCapabilities(['\x1b[1;8R\x1b[1;5R\x1b[1;2R\x1b[1;3R'], {});
+        assert.deepEqual([joinedEmoji, flags], [false, false]);
+    });
+
     it('refuses modes that are locked or unknown', () => {
         const { sync, resizeReports } = readCapabilities(['\x1b[?2026;0$y\x1b[?2048;4$y'], {});
         assert.deepEqual([sync, resizeReports], [false, false]);
@@ -61,12 +66,12 @@ describe('readCapabilities', () => {
 describe('Composed emoji', () => {
     const draw = (options: { splitEmoji?: boolean; narrowSymbols?: boolean; flagLetters?: boolean }): string => {
         const buffer = new ScreenBuffer(8, 1);
-        buffer.write(0, 0, '👩‍💻❤️😀', 0x1f);
+        buffer.write(0, 0, '👩‍💻❤️😀👍🏽', 0x1f);
         return new Renderer({ depth: '16', sync: false, ...options }).render(buffer, null);
     };
 
     it('are drawn as they are where the terminal can', () => {
-        assert.ok(draw({}).includes('👩‍💻') && draw({}).includes('❤️'));
+        assert.ok(draw({}).includes('👩‍💻') && draw({}).includes('❤️') && draw({}).includes('👍🏽'));
     });
 
     it('show the letters of a flag where there are no flags', () => {
@@ -77,7 +82,14 @@ describe('Composed emoji', () => {
 
     it('are simplified where it can not, and keep their two cells', () => {
         const output = draw({ splitEmoji: true, narrowSymbols: true });
-        assert.ok(output.includes('👩') && !output.includes('💻') && !output.includes('\ufe0f') && output.includes('😀'));
+        assert.ok(
+            output.includes('👩') &&
+                !output.includes('💻') &&
+                !output.includes('\ufe0f') &&
+                output.includes('😀') &&
+                output.includes('👍') &&
+                !output.includes('🏽')
+        );
         assert.ok(output.includes('\x1b[1;5H'), 'what follows is placed by its column');
     });
 });

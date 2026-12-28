@@ -134,7 +134,9 @@ export class Renderer {
             return Array.from(char, letter => String.fromCharCode((letter.codePointAt(0) ?? 0) - 0x1f1e6 + 65)).join('');
         }
         const joiner = this.options.splitEmoji ? char.indexOf('\u200d') : -1;
-        const first = joiner > 0 ? char.slice(0, joiner) : char;
+        const group = joiner > 0 ? char.slice(0, joiner) : char;
+        // A skin tone is an emoji of its own that has to be joined as well
+        const first = this.options.splitEmoji ? group.replace(/\p{Emoji_Modifier}/gu, '') : group;
         return this.options.narrowSymbols ? first.replace('\ufe0f', '') : first;
     }
 
