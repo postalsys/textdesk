@@ -20,7 +20,12 @@ const FORM: FormFile = {
     ]
 };
 
-const wait = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+/** Waits for something that needs the disk. The assertion after it says what is wrong when it does not happen. */
+const until = async (condition: () => boolean): Promise<void> => {
+    for (const end = Date.now() + 5000; !condition() && Date.now() < end;) {
+        await new Promise(resolve => setTimeout(resolve, 5));
+    }
+};
 
 describe('Designer', () => {
     let folder = '';
@@ -35,7 +40,7 @@ describe('Designer', () => {
             await fs.writeFile(file, JSON.stringify(data));
         }
         const test = await startApp(new Designer({ file, terminal: new TestTerminal(cols, rows) }));
-        await wait(30);
+        await until(() => test.shows(name));
         return { test, file };
     };
     const form = (test: AppDriver<Designer>): FormFile => test.app.document.data as FormFile;
@@ -144,7 +149,7 @@ describe('Designer', () => {
         assert.ok(test.shows('has been changed'));
         await test.press('Esc');
         await test.press('F2');
-        await wait(30);
+        await until(() => !test.app.document.changed);
         assert.ok(!test.shows('*save.form.json'));
         const saved = JSON.parse(await fs.readFile(file, 'utf8')) as FormFile;
         assert.deepEqual(saved.controls[0]!.at, [16, 2]);
@@ -278,7 +283,7 @@ describe('Designer', () => {
         const { test, file } = await open('fresh.board.json', null);
         assert.ok(test.app.isBoard);
         await test.press('F2');
-        await wait(30);
+        await until(() => !test.app.document.changed);
         assert.deepEqual(checkBoard(JSON.parse(await fs.readFile(file, 'utf8'))), []);
         await leave(test);
     });

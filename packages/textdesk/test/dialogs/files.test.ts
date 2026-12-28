@@ -7,7 +7,12 @@ import { Application, cm, fileDialog, fileSize, openHelp, themeDialog, type File
 import { patternTest } from '../../src/dialogs/file-dialog.js';
 import { startApp, TestTerminal, type AppDriver } from '../../src/testing/index.js';
 
-const wait = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+/** Waits for something that needs the disk. The assertion after it says what is wrong when it does not happen. */
+const until = async (condition: () => boolean): Promise<void> => {
+    for (const end = Date.now() + 5000; !condition() && Date.now() < end;) {
+        await new Promise(resolve => setTimeout(resolve, 5));
+    }
+};
 
 describe('File dialog', () => {
     let folder = '';
@@ -30,7 +35,7 @@ describe('File dialog', () => {
     const open = async (options: FileDialogOptions): Promise<{ answer: Promise<string | null> }> => {
         const answer = fileDialog(test.app, { folder, ...options });
         await test.settle();
-        await wait(40);
+        await until(() => test.shows('forms/'));
         return { answer };
     };
 
@@ -46,13 +51,13 @@ describe('File dialog', () => {
         const { answer } = await open({});
         await test.type('*.txt');
         await test.press('Enter');
-        await wait(30);
+        await until(() => test.shows('notes.txt') && !test.shows('app.ts'));
         assert.ok(test.shows('notes.txt') && !test.shows('app.ts'));
         await test.clickText('forms/', { clicks: 2 });
-        await wait(30);
+        await until(() => test.shows(path.join(path.basename(folder), 'forms')));
         assert.ok(test.shows(path.join(path.basename(folder), 'forms')));
         await test.press('Home', 'Enter');
-        await wait(30);
+        await until(() => test.shows('notes.txt'));
         assert.ok(test.shows('notes.txt'));
         await test.press('Esc');
         assert.equal(await answer, null);
@@ -62,7 +67,7 @@ describe('File dialog', () => {
         const { answer } = await open({});
         await test.type('missing.ts');
         await test.press('Enter');
-        await wait(30);
+        await until(() => test.shows('missing.ts does not exist'));
         assert.ok(test.shows('missing.ts does not exist'));
         await test.press('Enter', 'Esc');
         assert.equal(await answer, null);
@@ -71,13 +76,12 @@ describe('File dialog', () => {
     it('asks before it replaces a file, and accepts a new name', async () => {
         const first = await open({ mode: 'save', name: 'app.ts' });
         await test.press('Enter');
-        await wait(30);
+        await until(() => test.shows('app.ts already exists'));
         assert.ok(test.shows('app.ts already exists'));
         await test.press('n');
         await test.press('Ctrl+A');
         await test.type('new.ts');
         await test.press('Enter');
-        await wait(30);
         assert.equal(await first.answer, path.join(folder, 'new.ts'));
     });
 
@@ -87,7 +91,7 @@ describe('File dialog', () => {
         await test.press('Alt+E');
         await test.type('made');
         await test.press('Enter');
-        await wait(40);
+        await until(() => test.shows(path.join(path.basename(folder), 'made')));
         assert.ok(test.shows(path.join(path.basename(folder), 'made')));
         await test.press('Alt+S');
         assert.equal(await answer, path.join(folder, 'made'));
