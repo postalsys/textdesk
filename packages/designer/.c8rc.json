@@ -1,0 +1,12 @@
+{
+    "all": true,
+    "reporter": ["text"],
+    "include": ["src/**/*.ts"],
+    "exclude": ["src/package-info.ts", "src/cli.ts", "src/index.ts", "src/**/*.d.ts"],
+    "exclude-after-remap": true,
+    "check-coverage": true,
+    "lines": 85,
+    "statements": 85,
+    "branches": 75,
+    "functions": 80
+}

@@ -69,6 +69,13 @@ describe('Renderer', () => {
         assert.equal(renderer.lastSize, 0);
     });
 
+    it('gives both cells of a composed emoji their background, whatever its width in the terminal', () => {
+        const renderer = new Renderer({ depth: '16', sync: false });
+        const buffer = new ScreenBuffer(4, 1);
+        buffer.write(1, 0, '❤️', 0x1f);
+        assert.ok(renderer.render(buffer, null).includes('  \x1b[1;2H❤️'));
+    });
+
     it('sends only what changed', () => {
         const renderer = new Renderer({ depth: 'truecolor', sync: false });
         renderer.render(new ScreenBuffer(200, 50), null);

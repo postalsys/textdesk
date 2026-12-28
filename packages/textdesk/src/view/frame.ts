@@ -19,7 +19,7 @@ export abstract class Frame extends Group {
     closable = false;
     zoomable = false;
     resizable = false;
-    private draggingBar = false;
+    #draggingBar = false;
 
     constructor(options: FrameOptions = {}) {
         super(options);
@@ -41,9 +41,9 @@ export abstract class Frame extends Group {
         const attr = active ? colors.frameActive : colors.frame;
         canvas.clear();
         canvas.box(0, 0, this.width, this.height, attr, active);
-        this.drawTitle(canvas, attr);
+        this.#drawTitle(canvas, attr);
         if (active) {
-            this.drawMarks(canvas, attr);
+            this.#drawMarks(canvas, attr);
         }
         const source = this.scrollSource();
         const scroll = source?.getScroll();
@@ -53,7 +53,7 @@ export abstract class Frame extends Group {
         this.drawChildren(canvas.clipped({ x: 1, y: 1, width: this.width - 2, height: this.height - 2 }));
     }
 
-    private drawTitle(canvas: Canvas, attr: number): void {
+    #drawTitle(canvas: Canvas, attr: number): void {
         const left = this.closable ? MARKS_WIDTH + 1 : 2;
         const right = this.width - (this.zoomable ? MARKS_WIDTH + 1 : 2) - (this.number ? 2 : 0);
         const room = right - left - 2;
@@ -69,7 +69,7 @@ export abstract class Frame extends Group {
         }
     }
 
-    private drawMarks(canvas: Canvas, attr: number): void {
+    #drawMarks(canvas: Canvas, attr: number): void {
         const { icon } = canvas.colors;
         if (this.closable) {
             canvas.label(2, 0, '[~■~]', attr, icon);
@@ -88,7 +88,7 @@ export abstract class Frame extends Group {
 
     /** Handles clicks on the marks and the scroll bar in the border. */
     override onMouse(event: MouseEvent): boolean {
-        if (this.scrollBarMouse(event)) {
+        if (this.#scrollBarMouse(event)) {
             return true;
         }
         if (event.action !== 'down' || event.button !== 'left' || event.y !== 0) {
@@ -105,9 +105,9 @@ export abstract class Frame extends Group {
         return false;
     }
 
-    private scrollBarMouse(event: MouseEvent): boolean {
+    #scrollBarMouse(event: MouseEvent): boolean {
         if (event.action === 'up') {
-            this.draggingBar = false;
+            this.#draggingBar = false;
             return false;
         }
         const source = this.scrollSource();
@@ -117,12 +117,12 @@ export abstract class Frame extends Group {
         }
         const row = event.y - 1;
         const height = this.height - 2;
-        if (event.action === 'drag' && this.draggingBar) {
+        if (event.action === 'drag' && this.#draggingBar) {
             source.scrollTo(scrollBarTarget(row, height, scroll, true));
             return true;
         }
         if (event.action === 'down' && event.x === this.width - 1 && row >= 0 && row < height) {
-            this.draggingBar = true;
+            this.#draggingBar = true;
             source.scrollTo(scrollBarTarget(row, height, scroll, false));
             return true;
         }

@@ -35,9 +35,9 @@ export abstract class ListBase extends View {
     /** Index of the current row, -1 when the list is empty. */
     protected row = 0;
     protected top = 0;
-    private filterValue = '';
-    private editingFilter = false;
-    private barDrag = false;
+    #filterValue = '';
+    #editingFilter = false;
+    #barDrag = false;
 
     constructor(options: ListBaseOptions = {}) {
         super(options);
@@ -73,13 +73,13 @@ export abstract class ListBase extends View {
     }
 
     get filter(): string {
-        return this.filterValue;
+        return this.#filterValue;
     }
 
     /** Shows only rows that contain the text. */
     set filter(text: string) {
-        if (text !== this.filterValue) {
-            this.filterValue = text;
+        if (text !== this.#filterValue) {
+            this.#filterValue = text;
             this.filterChanged();
             this.row = 0;
             this.top = 0;
@@ -92,7 +92,7 @@ export abstract class ListBase extends View {
     }
 
     protected get visibleRows(): number {
-        const filterRow = this.editingFilter || this.filterValue ? 1 : 0;
+        const filterRow = this.#editingFilter || this.#filterValue ? 1 : 0;
         return Math.max(0, this.height - this.headerRows - filterRow);
     }
 
@@ -133,8 +133,8 @@ export abstract class ListBase extends View {
     }
 
     override onKey(event: KeyEvent): boolean {
-        if (this.editingFilter) {
-            return this.filterKey(event);
+        if (this.#editingFilter) {
+            return this.#filterKey(event);
         }
         const page = Math.max(1, this.visibleRows - 1);
         const targets: Record<string, number> = {
@@ -158,14 +158,14 @@ export abstract class ListBase extends View {
         if (this.canFilter && (event.key === '/' || event.key === 'F7')) {
             return this.onCommand(cm.filter);
         }
-        if (event.key === 'Esc' && this.filterValue) {
+        if (event.key === 'Esc' && this.#filterValue) {
             this.filter = '';
             return true;
         }
-        return event.char !== '' && event.char !== ' ' && this.jumpTo(event.char);
+        return event.char !== '' && event.char !== ' ' && this.#jumpTo(event.char);
     }
 
-    private jumpTo(letter: string): boolean {
+    #jumpTo(letter: string): boolean {
         const wanted = letter.toLowerCase();
         for (let i = 1; i <= this.count; i++) {
             const index = (this.row + i) % this.count;
@@ -177,16 +177,16 @@ export abstract class ListBase extends View {
         return false;
     }
 
-    private filterKey(event: KeyEvent): boolean {
+    #filterKey(event: KeyEvent): boolean {
         if (event.key === 'Enter' || event.key === 'Down' || event.key === 'Tab') {
-            this.editingFilter = false;
+            this.#editingFilter = false;
             this.settle();
         } else if (event.key === 'Esc') {
-            this.editingFilter = false;
+            this.#editingFilter = false;
             this.filter = '';
             this.settle();
         } else if (event.key === 'Backspace') {
-            this.filter = [...this.filterValue].slice(0, -1).join('');
+            this.filter = [...this.#filterValue].slice(0, -1).join('');
         } else if (event.char) {
             this.filter += event.char;
         } else {
@@ -196,7 +196,7 @@ export abstract class ListBase extends View {
     }
 
     override onPaste(text: string): boolean {
-        if (this.editingFilter) {
+        if (this.#editingFilter) {
             this.filter += text.split('\n')[0] ?? '';
             return true;
         }
@@ -205,7 +205,7 @@ export abstract class ListBase extends View {
 
     override onCommand(command: Command): boolean {
         if (this.canFilter && (command === cm.filter || command === cm.find)) {
-            this.editingFilter = true;
+            this.#editingFilter = true;
             this.settle();
             return true;
         }
@@ -213,7 +213,7 @@ export abstract class ListBase extends View {
     }
 
     override getCursor(): CursorState | null {
-        return this.editingFilter ? { x: textWidth(strings.filter) + 3 + textWidth(this.filterValue), y: this.height - 1 } : null;
+        return this.#editingFilter ? { x: textWidth(strings.filter) + 3 + textWidth(this.#filterValue), y: this.height - 1 } : null;
     }
 
     override getScroll(): ScrollState | null {
@@ -239,7 +239,7 @@ export abstract class ListBase extends View {
             return true;
         }
         if (event.action === 'up') {
-            this.barDrag = false;
+            this.#barDrag = false;
             return false;
         }
         if (event.button !== 'left' && !(event.button === 'right' && event.action === 'down')) {
@@ -247,8 +247,8 @@ export abstract class ListBase extends View {
         }
         const row = event.y - this.headerRows;
         const scroll = this.getScroll();
-        if (scroll && !this.framed && (this.barDrag || (event.action === 'down' && event.x === this.width - 1 && row >= 0))) {
-            this.barDrag = true;
+        if (scroll && !this.framed && (this.#barDrag || (event.action === 'down' && event.x === this.width - 1 && row >= 0))) {
+            this.#barDrag = true;
             this.scrollTo(scrollBarTarget(row, this.visibleRows, scroll, event.action === 'drag'));
             return true;
         }
@@ -287,10 +287,10 @@ export abstract class ListBase extends View {
         const width = this.width - (ownBar ? 1 : 0);
         const rows = canvas.sub({ x: 0, y: this.headerRows, width, height: this.visibleRows });
         if (!this.count) {
-            const text = this.filterValue ? strings.noMatches : this.emptyText || strings.noData;
+            const text = this.#filterValue ? strings.noMatches : this.emptyText || strings.noData;
             rows.text(1, 0, text, colors.muted, width - 2);
         }
-        const focused = this.focused && !this.editingFilter;
+        const focused = this.focused && !this.#editingFilter;
         for (let y = 0; y < this.visibleRows && this.top + y < this.count; y++) {
             const index = this.top + y;
             const attr = index === this.row ? (focused ? colors.current : colors.marked) : null;
@@ -302,17 +302,17 @@ export abstract class ListBase extends View {
         if (ownBar) {
             drawScrollBar(canvas, this.width - 1, this.headerRows, this.visibleRows, scroll);
         }
-        if (this.editingFilter || this.filterValue) {
-            this.drawFilter(canvas);
+        if (this.#editingFilter || this.#filterValue) {
+            this.#drawFilter(canvas);
         }
     }
 
-    private drawFilter(canvas: Canvas): void {
+    #drawFilter(canvas: Canvas): void {
         const y = this.height - 1;
         const { input } = canvas.theme;
         canvas.fill(0, y, this.width, 1, input.text);
         const x = canvas.text(1, y, `${strings.filter}: `, input.placeholder);
-        canvas.text(x, y, this.filterValue, input.text);
+        canvas.text(x, y, this.#filterValue, input.text);
         canvas.textRight(this.width - 1, y, format('{count}', { count: this.count }), input.placeholder);
     }
 }

@@ -31,12 +31,12 @@ export abstract class Chart<D> extends View {
     tone: Tone;
     command: Command;
     format: (value: number) => string;
-    private values: D;
+    #values: D;
 
     constructor(options: ChartOptions<D>, empty: D) {
         super(options);
         this.title = options.title ?? '';
-        this.values = options.data ?? empty;
+        this.#values = options.data ?? empty;
         this.tone = options.tone ?? 'info';
         this.command = options.command ?? '';
         this.format = options.format ?? shortNumber;
@@ -44,12 +44,12 @@ export abstract class Chart<D> extends View {
     }
 
     get data(): D {
-        return this.values;
+        return this.#values;
     }
 
     /** New data is drawn with the next frame. */
     set data(data: D) {
-        this.values = data;
+        this.#values = data;
         this.invalidate();
     }
 

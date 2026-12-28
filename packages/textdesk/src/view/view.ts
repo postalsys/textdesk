@@ -47,8 +47,8 @@ export abstract class View {
     framed = false;
     /** @internal Set on views without a parent that belong to an application. */
     host: Application | null = null;
-    private isShown: boolean;
-    private isOff: boolean;
+    #isShown: boolean;
+    #isOff: boolean;
 
     constructor(options: ViewOptions = {}) {
         this.name = options.name ?? '';
@@ -57,8 +57,8 @@ export abstract class View {
         this.anchor = options.anchor ?? [];
         this.contextMenu = options.contextMenu ?? null;
         this.pane = options.pane ?? null;
-        this.isShown = options.visible ?? true;
-        this.isOff = options.disabled ?? false;
+        this.#isShown = options.visible ?? true;
+        this.#isOff = options.disabled ?? false;
     }
 
     /** The application the view belongs to, or null while it is not on the screen. */
@@ -71,24 +71,24 @@ export abstract class View {
     }
 
     get visible(): boolean {
-        return this.isShown;
+        return this.#isShown;
     }
 
     set visible(value: boolean) {
-        if (this.isShown !== value) {
-            this.isShown = value;
+        if (this.#isShown !== value) {
+            this.#isShown = value;
             this.parent?.childChanged(this);
             this.invalidate();
         }
     }
 
     get disabled(): boolean {
-        return this.isOff;
+        return this.#isOff;
     }
 
     set disabled(value: boolean) {
-        if (this.isOff !== value) {
-            this.isOff = value;
+        if (this.#isOff !== value) {
+            this.#isOff = value;
             this.parent?.childChanged(this);
             this.invalidate();
         }
@@ -96,7 +96,7 @@ export abstract class View {
 
     /** True when the view can take the focus right now. */
     get canFocus(): boolean {
-        return this.focusable && this.isShown && !this.isOff;
+        return this.focusable && this.#isShown && !this.#isOff;
     }
 
     /** True when key presses go to this view or to a view inside it. */

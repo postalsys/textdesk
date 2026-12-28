@@ -114,21 +114,21 @@ export function splitTracks(tracks: readonly Track[], length: number, minimum: r
 /** Panels side by side, arranged by the layout that fits the size of the terminal. */
 export class Grid<P extends Record<string, View> = Record<string, View>> extends Group {
     readonly views: P;
-    private frames = new Map<string, Panel>();
-    private layouts: readonly GridLayout[];
-    private zoomed: Panel | null = null;
-    private contentHeight = 0;
+    #frames = new Map<string, Panel>();
+    #layouts: readonly GridLayout[];
+    #zoomed: Panel | null = null;
+    #contentHeight = 0;
 
     constructor(options: GridOptions<P>) {
         super(options);
         this.views = options.panels;
         for (const [name, view] of Object.entries(options.panels)) {
             view.name ||= name;
-            this.frames.set(name, this.add(new Panel(view)));
+            this.#frames.set(name, this.add(new Panel(view)));
         }
         const names = Object.keys(options.panels);
-        this.layouts = options.layouts?.length ? options.layouts : [{ rows: names }];
-        const problems = this.layouts.flatMap(layout => checkLayout(layout, names));
+        this.#layouts = options.layouts?.length ? options.layouts : [{ rows: names }];
+        const problems = this.#layouts.flatMap(layout => checkLayout(layout, names));
         if (problems.length) {
             throw new Error(`Grid layout: ${problems.join(', ')}`);
         }
@@ -136,15 +136,15 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
 
     /** The frame around a view of the grid. */
     panel(name: keyof P & string): Panel | undefined {
-        return this.frames.get(name);
+        return this.#frames.get(name);
     }
 
     /** The layout for the present size. */
     get currentLayout(): GridLayout {
-        const fits = this.layouts.filter(layout => (layout.minWidth ?? 0) <= this.width && (layout.minHeight ?? 0) <= this.height);
+        const fits = this.#layouts.filter(layout => (layout.minWidth ?? 0) <= this.width && (layout.minHeight ?? 0) <= this.height);
         const byWidth = (a: GridLayout, b: GridLayout): number => (b.minWidth ?? 0) - (a.minWidth ?? 0) || (b.minHeight ?? 0) - (a.minHeight ?? 0);
         // Below the smallest layout, that one is still the best there is
-        return fits.sort(byWidth)[0] ?? [...this.layouts].sort(byWidth).at(-1)!;
+        return fits.sort(byWidth)[0] ?? [...this.#layouts].sort(byWidth).at(-1)!;
     }
 
     override layout(): void {
@@ -152,14 +152,14 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
         const items = layout.items ?? itemsFromRows(layout.rows ?? []);
         const columnCount = Math.max(layout.columns?.length ?? 0, ...items.map(item => item.column + item.width - 1), 1);
         const rowCount = Math.max(layout.heights?.length ?? 0, ...items.map(item => item.row + item.height - 1), 1);
-        const columns = this.tracks(layout.columns, columnCount);
-        const heights = this.tracks(layout.heights, rowCount);
+        const columns = this.#tracks(layout.columns, columnCount);
+        const heights = this.#tracks(layout.heights, rowCount);
         const widths = splitTracks(columns, this.width, []);
-        const rowSizes = splitTracks(heights, this.height, this.minimumHeights(items, rowCount));
+        const rowSizes = splitTracks(heights, this.height, this.#minimumHeights(items, rowCount));
         const at = (sizes: number[], index: number): number => sizes.slice(0, index).reduce((sum, size) => sum + size, 0);
-        this.contentHeight = at(rowSizes, rowCount);
+        this.#contentHeight = at(rowSizes, rowCount);
         const shown = new Map(items.map(item => [item.panel, item]));
-        for (const [name, frame] of this.frames) {
+        for (const [name, frame] of this.#frames) {
             const item = shown.get(name);
             const place: Rect | null = item
                 ? {
@@ -169,18 +169,18 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
                       height: at(rowSizes, item.row - 1 + item.height) - at(rowSizes, item.row - 1)
                   }
                 : null;
-            this.placeFrame(frame, place);
+            this.#placeFrame(frame, place);
         }
-        this.sortPanels();
-        this.scrollY = clamp(this.scrollY, 0, Math.max(0, this.contentHeight - this.height));
+        this.#sortPanels();
+        this.scrollY = clamp(this.scrollY, 0, Math.max(0, this.#contentHeight - this.height));
         if (this.current) {
             this.reveal(this.current);
         }
     }
 
-    private placeFrame(frame: Panel, place: Rect | null): void {
-        if (this.zoomed) {
-            frame.visible = frame === this.zoomed;
+    #placeFrame(frame: Panel, place: Rect | null): void {
+        if (this.#zoomed) {
+            frame.visible = frame === this.#zoomed;
             if (frame.visible) {
                 frame.setBounds(0, 0, this.width, this.height);
             }
@@ -193,18 +193,18 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
     }
 
     // The focus moves through the panels in reading order
-    private sortPanels(): void {
+    #sortPanels(): void {
         this.children.sort((a, b) => a.y - b.y || a.x - b.x);
     }
 
-    private tracks(given: readonly Track[] | undefined, count: number): Track[] {
+    #tracks(given: readonly Track[] | undefined, count: number): Track[] {
         return Array.from({ length: count }, (_, i) => given?.[i] ?? '1fr');
     }
 
-    private minimumHeights(items: readonly GridItem[], rowCount: number): number[] {
+    #minimumHeights(items: readonly GridItem[], rowCount: number): number[] {
         const minimum = new Array<number>(rowCount).fill(0);
         for (const item of items) {
-            const needed = Math.max(MIN_ROW, this.frames.get(item.panel)?.minSize().height ?? 0);
+            const needed = Math.max(MIN_ROW, this.#frames.get(item.panel)?.minSize().height ?? 0);
             const each = Math.ceil(needed / item.height);
             for (let row = item.row; row < item.row + item.height; row++) {
                 minimum[row - 1] = Math.max(minimum[row - 1], each);
@@ -214,21 +214,21 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
     }
 
     get isZoomed(): boolean {
-        return this.zoomed !== null;
+        return this.#zoomed !== null;
     }
 
     /** Gives one panel the whole grid, or returns to the layout. */
     toggleZoom(): void {
-        this.zoomed = this.zoomed || !(this.current instanceof Panel) ? null : this.current;
+        this.#zoomed = this.#zoomed || !(this.current instanceof Panel) ? null : this.current;
         this.scrollY = 0;
         this.layout();
         this.invalidate();
     }
 
     protected override reveal(child: View): void {
-        if (!this.zoomed && this.contentHeight > this.height) {
+        if (!this.#zoomed && this.#contentHeight > this.height) {
             const last = Math.max(child.y + Math.min(child.height, this.height) - this.height, 0);
-            this.scrollY = clamp(clamp(this.scrollY, last, child.y), 0, this.contentHeight - this.height);
+            this.scrollY = clamp(clamp(this.scrollY, last, child.y), 0, this.#contentHeight - this.height);
         }
     }
 
@@ -238,7 +238,7 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
             return true;
         }
         if (command === cm.next || command === cm.previous) {
-            this.leaveZoom();
+            this.#leaveZoom();
             // After the last panel the open windows have their turn
             const alone = !this.app?.desktop.windows.length;
             return this.focusNext(command === cm.next ? 1 : -1, alone);
@@ -246,27 +246,27 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
         return false;
     }
 
-    private leaveZoom(): void {
-        if (this.zoomed) {
+    #leaveZoom(): void {
+        if (this.#zoomed) {
             this.toggleZoom();
         }
     }
 
     override onKey(event: KeyEvent): boolean {
-        if (event.key === 'Esc' && this.zoomed) {
+        if (event.key === 'Esc' && this.#zoomed) {
             this.toggleZoom();
             return true;
         }
         if (event.key === 'Tab' || event.key === 'Shift+Tab') {
-            this.leaveZoom();
+            this.#leaveZoom();
             return this.focusNext(event.key === 'Tab' ? 1 : -1);
         }
         return false;
     }
 
     override onMouse(event: MouseEvent): boolean {
-        const hidden = this.contentHeight - this.height;
-        if (event.action === 'wheel' && !event.horizontal && hidden > 0 && !this.zoomed) {
+        const hidden = this.#contentHeight - this.height;
+        if (event.action === 'wheel' && !event.horizontal && hidden > 0 && !this.#zoomed) {
             this.scrollY = clamp(this.scrollY + event.wheel * 3, 0, hidden);
             this.invalidate();
             return true;
@@ -277,7 +277,7 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
     override draw(canvas: Canvas): void {
         canvas.clear();
         super.draw(canvas);
-        if (this.zoomed) {
+        if (this.#zoomed) {
             return;
         }
         // Marks in the right edge tell that there are more panels above or below
@@ -285,7 +285,7 @@ export class Grid<P extends Record<string, View> = Record<string, View>> extends
         if (this.scrollY > 0) {
             canvas.put(this.width - 1, 0, '▲', icon);
         }
-        if (this.contentHeight - this.scrollY > this.height) {
+        if (this.#contentHeight - this.scrollY > this.height) {
             canvas.put(this.width - 1, this.height - 1, '▼', icon);
         }
     }

@@ -21,14 +21,14 @@ export abstract class Control<T> extends View {
     label: string;
     required: boolean;
     onChange: ((value: T) => void) | null;
-    private check: ((value: T) => string | null) | null;
+    #check: ((value: T) => string | null) | null;
 
     constructor(options: ControlOptions<T> = {}) {
         super(options);
         this.focusable = true;
         this.label = options.label ?? '';
         this.required = options.required ?? false;
-        this.check = options.validate ?? null;
+        this.#check = options.validate ?? null;
         this.onChange = options.onChange ?? null;
     }
 
@@ -50,7 +50,7 @@ export abstract class Control<T> extends View {
         if (this.required && this.isEmpty) {
             return format(strings.required, { field: this.fieldName });
         }
-        return this.check?.(this.value) ?? null;
+        return this.#check?.(this.value) ?? null;
     }
 
     protected changed(): void {

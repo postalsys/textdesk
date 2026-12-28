@@ -3,7 +3,7 @@ import { keyEvent } from '../core/events.js';
 import { normalizeKey } from '../core/keys.js';
 import { ScreenBuffer } from '../screen/buffer.js';
 import { DEFAULT_CAPABILITIES, type Capabilities, type Terminal, type TerminalHandlers } from '../term/terminal.js';
-import type { Application } from '../view/application.js';
+import { terminals, type Application } from '../view/application.js';
 
 /** A terminal without a screen, for tests. */
 export class TestTerminal implements Terminal {
@@ -224,7 +224,7 @@ export class AppDriver<A extends Application = Application> {
 
 /** Starts an application that was made with a `TestTerminal`. */
 export async function startApp<A extends Application>(app: A): Promise<AppDriver<A>> {
-    const terminal = (app as unknown as { terminal: unknown }).terminal;
+    const terminal = terminals.get(app);
     if (!(terminal instanceof TestTerminal)) {
         throw new Error('Make the application with { terminal: new TestTerminal() }');
     }

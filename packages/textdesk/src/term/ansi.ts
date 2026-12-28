@@ -32,6 +32,10 @@ export const disableResizeReports = `${CSI}?2048l`;
 export const enableKittyKeyboard = `${CSI}>5u`;
 export const disableKittyKeyboard = `${CSI}<u`;
 
+/** xterm sends Alt and a letter as an accented letter unless it is told to put Esc in front. The old setting is kept and restored. */
+export const enableAltEscape = `${CSI}?1036;1039s${CSI}?1036h${CSI}?1039h`;
+export const restoreAltEscape = `${CSI}?1036;1039r`;
+
 /** Moves the cursor. Coordinates start from 0. */
 export const moveTo = (x: number, y: number): string => `${CSI}${y + 1};${x + 1}H`;
 

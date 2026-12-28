@@ -12,7 +12,7 @@ import { StatusLine } from '../view/status-line.js';
 export class Dialog extends Window {
     /** Shows a message about a wrong value. Set by the message box module. */
     static report: (dialog: Dialog, message: string) => Promise<void> = async () => {};
-    private reporting = false;
+    #reporting = false;
 
     constructor(options: WindowOptions = {}) {
         super({ zoomable: false, resizable: false, ...options });
@@ -57,10 +57,10 @@ export class Dialog extends Window {
     async accept(result: Command = cm.ok): Promise<void> {
         const problem = this.validate();
         if (problem) {
-            if (!this.reporting) {
-                this.reporting = true;
+            if (!this.#reporting) {
+                this.#reporting = true;
                 await Dialog.report(this, problem);
-                this.reporting = false;
+                this.#reporting = false;
             }
             return;
         }
@@ -98,7 +98,7 @@ export class Dialog extends Window {
         return false;
     }
 
-    private get defaultButton(): Button | null {
+    get #defaultButton(): Button | null {
         return (this.children.find(child => child instanceof Button && child.isDefault) as Button | undefined) ?? null;
     }
 
@@ -108,8 +108,8 @@ export class Dialog extends Window {
                 this.send(cm.cancel);
                 return true;
             case 'Enter':
-                if (this.defaultButton) {
-                    this.defaultButton.press();
+                if (this.#defaultButton) {
+                    this.#defaultButton.press();
                     return true;
                 }
                 return false;

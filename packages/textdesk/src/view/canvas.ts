@@ -95,7 +95,8 @@ export class Canvas {
             this.buffer.set(column, row, ' ', attr);
             return;
         }
-        this.buffer.set(column, row, char, attr, width);
+        // One code point for a letter with its accent, because not every terminal puts the two together
+        this.buffer.set(column, row, char.length > 1 ? char.normalize('NFC') : char, attr, width);
     }
 
     /** Changes the colours of one cell and keeps its character. */

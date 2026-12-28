@@ -25,6 +25,9 @@ export interface ApplicationOptions {
     title?: string;
 }
 
+/** @internal The terminal of each application, for the test driver. */
+export const terminals = new WeakMap<object, Terminal>();
+
 /** The smallest terminal an application is drawn in. */
 const MIN_COLS = 40;
 const MIN_ROWS = 15;
@@ -97,32 +100,33 @@ export class Application {
     readonly strings: Strings = strings;
     title: string;
 
-    private terminal: Terminal;
-    private palette: Theme;
-    private renderer: Renderer | null = null;
-    private popups: View[] = [];
-    private disabled = new Set<Command>();
-    private hintText = '';
-    private capture: View | null = null;
-    private timers = new Set<NodeJS.Timeout>();
-    private sources = new Set<() => void>();
-    private stops = new Set<() => void>();
-    private frame: NodeJS.Timeout | null = null;
-    private lastFrame = 0;
-    private running = false;
-    private finish: ((result: unknown) => void) | null = null;
-    private fail: ((error: unknown) => void) | null = null;
-    private escaped = false;
-    private interrupted = 0;
-    private focusDepth = 0;
-    private focusBefore: View[] = [];
-    private leaving = false;
+    #terminal: Terminal;
+    #palette: Theme;
+    #renderer: Renderer | null = null;
+    #popups: View[] = [];
+    #disabled = new Set<Command>();
+    #hintText = '';
+    #capture: View | null = null;
+    #timers = new Set<NodeJS.Timeout>();
+    #sources = new Set<() => void>();
+    #stops = new Set<() => void>();
+    #frame: NodeJS.Timeout | null = null;
+    #lastFrame = 0;
+    #running = false;
+    #finish: ((result: unknown) => void) | null = null;
+    #fail: ((error: unknown) => void) | null = null;
+    #escaped = false;
+    #interrupted = 0;
+    #focusDepth = 0;
+    #focusBefore: View[] = [];
+    #leaving = false;
 
     constructor(options: ApplicationOptions = {}) {
-        this.terminal = options.terminal ?? new NodeTerminal();
+        this.#terminal = options.terminal ?? new NodeTerminal();
+        terminals.set(this, this.#terminal);
         this.title = options.title ?? '';
         const theme = options.theme ?? borlandTheme;
-        this.palette = typeof theme === 'string' ? (themes[theme] ?? borlandTheme) : theme;
+        this.#palette = typeof theme === 'string' ? (themes[theme] ?? borlandTheme) : theme;
         this.desktop.host = this;
         this.desktop.pane = 'blue';
     }
@@ -146,50 +150,50 @@ export class Application {
 
     /** Called for errors in commands, timers and `onStart`. The default ends the application with the error. */
     onError(error: unknown): void {
-        this.running = false;
-        this.fail?.(error);
+        this.#running = false;
+        this.#fail?.(error);
     }
 
     // ---- Running ----
 
     /** Shows the application and resolves when it ends, with the value given to `quit`. */
     async run<T = void>(): Promise<T> {
-        if (this.running) {
+        if (this.#running) {
             throw new Error('The application is already running');
         }
         const ended = new Promise<T>((resolve, reject) => {
-            this.finish = result => resolve(result as T);
-            this.fail = reject;
+            this.#finish = result => resolve(result as T);
+            this.#fail = reject;
         });
-        await this.terminal.start({
+        await this.#terminal.start({
             onEvent: event => this.guard(() => this.dispatch(event)),
             onRefresh: () => this.refreshScreen(),
-            onClose: () => this.stop(undefined)
+            onClose: () => this.#stop(undefined)
         });
-        this.running = true;
-        const { capabilities } = this.terminal;
-        this.renderer = new Renderer({
+        this.#running = true;
+        const { capabilities } = this.#terminal;
+        this.#renderer = new Renderer({
             depth: capabilities.colors,
             sync: capabilities.sync,
             uncertainWidth: !capabilities.narrowFrames,
-            colors: this.palette.colors
+            colors: this.#palette.colors
         });
         if (this.title) {
-            this.terminal.setTitle(this.title);
+            this.#terminal.setTitle(this.title);
         }
         try {
-            this.assemble();
+            this.#assemble();
             this.invalidate();
             this.guard(() => this.onStart());
             return await ended;
         } finally {
-            this.running = false;
-            this.release();
-            this.terminal.stop();
+            this.#running = false;
+            this.#release();
+            this.#terminal.stop();
         }
     }
 
-    private assemble(): void {
+    #assemble(): void {
         for (const view of [this.menu, this.status]) {
             if (view) {
                 view.host = this;
@@ -198,41 +202,41 @@ export class Application {
         if (this.main && this.desktop.main !== this.main) {
             this.desktop.main = this.main;
         }
-        this.arrange();
+        this.#arrange();
         this.attached(this.desktop);
     }
 
-    private release(): void {
-        this.stops.forEach(stop => stop());
-        for (const timer of this.timers) {
+    #release(): void {
+        this.#stops.forEach(stop => stop());
+        for (const timer of this.#timers) {
             clearInterval(timer);
         }
-        this.timers.clear();
-        this.sources.clear();
-        if (this.frame) {
-            clearTimeout(this.frame);
-            this.frame = null;
+        this.#timers.clear();
+        this.#sources.clear();
+        if (this.#frame) {
+            clearTimeout(this.#frame);
+            this.#frame = null;
         }
         this.detached(this.desktop);
     }
 
-    private stop(result: unknown): void {
-        this.running = false;
-        this.finish?.(result);
+    #stop(result: unknown): void {
+        this.#running = false;
+        this.#finish?.(result);
     }
 
     /** Ends the application. `run()` resolves with the result. */
     async quit(result?: unknown): Promise<void> {
-        if (this.leaving) {
+        if (this.#leaving) {
             return;
         }
-        this.leaving = true;
+        this.#leaving = true;
         try {
             if (await this.onQuit()) {
-                this.stop(result);
+                this.#stop(result);
             }
         } finally {
-            this.leaving = false;
+            this.#leaving = false;
         }
     }
 
@@ -255,49 +259,49 @@ export class Application {
      * command `cm.refresh` runs it at once. Returns a function that stops it.
      */
     every(interval: number, action: () => unknown): () => void {
-        const source = new Source(interval, action, this.timers);
+        const source = new Source(interval, action, this.#timers);
         const start = (): void => this.guard(() => source.run());
         source.again = start;
-        this.sources.add(start);
+        this.#sources.add(start);
         start();
         const stop = (): void => {
             source.stop();
-            this.sources.delete(start);
-            this.stops.delete(stop);
+            this.#sources.delete(start);
+            this.#stops.delete(stop);
         };
-        this.stops.add(stop);
+        this.#stops.add(stop);
         return stop;
     }
 
     /** Runs a function once after a delay. Returns a function that cancels it. */
     after(delay: number, action: () => unknown): () => void {
         const timer = setTimeout(() => {
-            this.timers.delete(timer);
+            this.#timers.delete(timer);
             this.guard(action);
         }, delay);
-        this.timers.add(timer);
+        this.#timers.add(timer);
         return () => {
             clearTimeout(timer);
-            this.timers.delete(timer);
+            this.#timers.delete(timer);
         };
     }
 
     // ---- Screen ----
 
     get cols(): number {
-        return this.terminal.cols;
+        return this.#terminal.cols;
     }
 
     get rows(): number {
-        return this.terminal.rows;
+        return this.#terminal.rows;
     }
 
     get capabilities(): Terminal['capabilities'] {
-        return this.terminal.capabilities;
+        return this.#terminal.capabilities;
     }
 
     get theme(): Theme {
-        return this.palette;
+        return this.#palette;
     }
 
     set theme(theme: Theme | string) {
@@ -305,8 +309,8 @@ export class Application {
         if (!next) {
             throw new Error(`Unknown theme: ${String(theme)}`);
         }
-        this.palette = next;
-        this.renderer?.setColors(next.colors);
+        this.#palette = next;
+        this.#renderer?.setColors(next.colors);
         this.invalidate();
     }
 
@@ -315,7 +319,7 @@ export class Application {
         return this.cols < MIN_COLS || this.rows < MIN_ROWS;
     }
 
-    private arrange(): void {
+    #arrange(): void {
         const top = this.menu ? 1 : 0;
         const bottom = this.status ? 1 : 0;
         this.menu?.setBounds(0, 0, this.cols, 1);
@@ -325,59 +329,59 @@ export class Application {
 
     /** Asks for a redraw. All changes until then end up in one frame. */
     invalidate(): void {
-        if (!this.running || this.frame) {
+        if (!this.#running || this.#frame) {
             return;
         }
-        const wait = Math.max(0, this.lastFrame + FRAME_TIME - Date.now());
-        this.frame = setTimeout(() => {
-            this.frame = null;
-            this.guard(() => this.paint());
+        const wait = Math.max(0, this.#lastFrame + FRAME_TIME - Date.now());
+        this.#frame = setTimeout(() => {
+            this.#frame = null;
+            this.guard(() => this.#paint());
         }, wait);
     }
 
     /** Draws everything again, for example after another program has written to the terminal. */
     refreshScreen(): void {
-        this.renderer?.reset();
+        this.#renderer?.reset();
         this.invalidate();
     }
 
-    private paint(): void {
-        if (!this.running || !this.renderer) {
+    #paint(): void {
+        if (!this.#running || !this.#renderer) {
             return;
         }
-        if (!this.terminal.ready) {
+        if (!this.#terminal.ready) {
             // A slow connection gets fewer frames, not a growing queue of old ones
-            this.terminal.whenReady(() => this.invalidate());
+            this.#terminal.whenReady(() => this.invalidate());
             return;
         }
-        this.lastFrame = Date.now();
+        this.#lastFrame = Date.now();
         const buffer = new ScreenBuffer(this.cols, this.rows);
         this.drawTo(buffer);
-        const output = this.renderer.render(buffer, this.tooSmall ? null : this.cursor());
+        const output = this.#renderer.render(buffer, this.tooSmall ? null : this.#cursor());
         if (output) {
-            this.terminal.write(output);
+            this.#terminal.write(output);
         }
     }
 
     /** Draws the present state into a buffer. */
     drawTo(buffer: ScreenBuffer): void {
         const screen: Rect = { x: 0, y: 0, width: buffer.width, height: buffer.height };
-        const canvas = new Canvas(buffer, screen, screen, this.palette, 'blue');
+        const canvas = new Canvas(buffer, screen, screen, this.#palette, 'blue');
         if (this.tooSmall) {
-            this.drawTooSmall(canvas);
+            this.#drawTooSmall(canvas);
             return;
         }
         this.desktop.draw(canvas.sub(this.desktop.bounds));
-        for (const view of [this.menu, this.statusLine]) {
+        for (const view of [this.menu, this.#statusLine]) {
             view?.draw(canvas.sub(view.bounds));
         }
-        for (const popup of this.popups) {
+        for (const popup of this.#popups) {
             canvas.shadow(popup.x, popup.y, popup.width, popup.height);
             popup.draw(canvas.sub(popup.bounds, 'gray'));
         }
     }
 
-    private drawTooSmall(canvas: Canvas): void {
+    #drawTooSmall(canvas: Canvas): void {
         canvas.clear();
         const needs = { cols: MIN_COLS, rows: MIN_ROWS, width: canvas.width, height: canvas.height };
         const middle = Math.max(0, (canvas.height >> 1) - 1);
@@ -386,7 +390,7 @@ export class Application {
     }
 
     /** The status line of the active window, or that of the application. */
-    private get statusLine(): StatusLine | null {
+    get #statusLine(): StatusLine | null {
         const { active } = this.desktop;
         const own = active instanceof Window ? active.status : null;
         if (!own || !this.status) {
@@ -400,7 +404,7 @@ export class Application {
         return own;
     }
 
-    private cursor(): CursorState | null {
+    #cursor(): CursorState | null {
         const top = this.topPopup;
         const view = top ?? this.focusedView;
         const local = view?.getCursor();
@@ -408,10 +412,10 @@ export class Application {
             return null;
         }
         const point = top ? { x: top.x + local.x, y: top.y + local.y } : view.toScreen(local.x, local.y);
-        return this.isVisibleAt(view, point) ? { ...local, ...point } : null;
+        return this.#isVisibleAt(view, point) ? { ...local, ...point } : null;
     }
 
-    private isVisibleAt(view: View, point: { x: number; y: number }): boolean {
+    #isVisibleAt(view: View, point: { x: number; y: number }): boolean {
         for (let group = view.parent; group; group = group.parent) {
             const origin = group.toScreen(0, 0);
             if (!contains({ ...origin, width: group.width, height: group.height }, point.x, point.y)) {
@@ -423,11 +427,11 @@ export class Application {
 
     /** The text in the status line instead of its items: what a menu item or a field does. */
     get hint(): string {
-        return this.hintText || (this.popups.length ? '' : (this.focusedView?.help ?? ''));
+        return this.#hintText || (this.#popups.length ? '' : (this.focusedView?.help ?? ''));
     }
 
     setHint(text: string): void {
-        this.hintText = text;
+        this.#hintText = text;
         this.invalidate();
     }
 
@@ -435,10 +439,10 @@ export class Application {
 
     /** The view that gets the keys. */
     get focusedView(): View | null {
-        return this.focusChain.at(-1) ?? null;
+        return this.#focusChain.at(-1) ?? null;
     }
 
-    private get focusChain(): View[] {
+    get #focusChain(): View[] {
         const chain: View[] = [];
         for (let view = this.desktop.active; view; view = view instanceof Group ? view.current : null) {
             chain.push(view);
@@ -447,25 +451,25 @@ export class Application {
     }
 
     isFocused(view: View): boolean {
-        return this.focusChain.includes(view);
+        return this.#focusChain.includes(view);
     }
 
     /** @internal Groups call this before they change their current child. */
     focusWillChange(): void {
-        if (this.focusDepth === 0) {
-            this.focusBefore = this.focusChain;
+        if (this.#focusDepth === 0) {
+            this.#focusBefore = this.#focusChain;
         }
-        this.focusDepth++;
+        this.#focusDepth++;
     }
 
     /** @internal Groups call this after they have changed their current child. */
     focusChanged(): void {
-        this.focusDepth--;
-        if (this.focusDepth > 0) {
+        this.#focusDepth--;
+        if (this.#focusDepth > 0) {
             return;
         }
-        const after = this.focusChain;
-        const before = this.focusBefore;
+        const after = this.#focusChain;
+        const before = this.#focusBefore;
         for (const view of before.filter(item => !after.includes(item))) {
             view.onFocus(false);
         }
@@ -477,7 +481,7 @@ export class Application {
 
     /** @internal */
     attached(view: View): void {
-        if (this.running) {
+        if (this.#running) {
             view.onAttach();
             if (view instanceof Group) {
                 view.children.forEach(child => this.attached(child));
@@ -487,8 +491,8 @@ export class Application {
 
     /** @internal */
     detached(view: View): void {
-        if (this.capture === view) {
-            this.capture = null;
+        if (this.#capture === view) {
+            this.#capture = null;
         }
         view.onDetach();
         if (view instanceof Group) {
@@ -499,27 +503,27 @@ export class Application {
     // ---- Popups ----
 
     get topPopup(): View | undefined {
-        return this.popups.at(-1);
+        return this.#popups.at(-1);
     }
 
     /** Shows a view above everything else until it is closed. It gets all keys. */
     openPopup(view: View): void {
-        this.capture = null;
-        this.popups.push(view);
+        this.#capture = null;
+        this.#popups.push(view);
         this.invalidate();
     }
 
     closePopup(view: View): void {
-        this.popups = this.popups.filter(item => item !== view);
-        this.hintText = '';
-        if (!this.popups.length) {
+        this.#popups = this.#popups.filter(item => item !== view);
+        this.#hintText = '';
+        if (!this.#popups.length) {
             this.menu?.closed();
         }
         this.invalidate();
     }
 
     closePopups(): void {
-        for (const popup of [...this.popups].reverse()) {
+        for (const popup of [...this.#popups].reverse()) {
             this.closePopup(popup);
         }
     }
@@ -536,16 +540,16 @@ export class Application {
     setEnabled(command: Command | readonly Command[], enabled: boolean): void {
         for (const item of typeof command === 'string' ? [command] : command) {
             if (enabled) {
-                this.disabled.delete(item);
+                this.#disabled.delete(item);
             } else {
-                this.disabled.add(item);
+                this.#disabled.add(item);
             }
         }
         this.invalidate();
     }
 
     isEnabled(command: Command): boolean {
-        return !this.disabled.has(command);
+        return !this.#disabled.has(command);
     }
 
     /** Runs a command: the source or the focused view and its parents get it first, then `commands`, then the framework. */
@@ -563,12 +567,12 @@ export class Application {
         if (handler) {
             this.guard(() => handler.call(this, data));
         } else {
-            this.builtin(command);
+            this.#builtin(command);
         }
         this.invalidate();
     }
 
-    private builtin(command: Command): void {
+    #builtin(command: Command): void {
         switch (command) {
             case cm.quit:
                 this.guard(() => this.quit());
@@ -580,7 +584,7 @@ export class Application {
                 this.showHelp();
                 break;
             case cm.refresh:
-                this.sources.forEach(start => start());
+                this.#sources.forEach(start => start());
                 break;
             case cm.theme:
                 this.showThemes();
@@ -597,17 +601,17 @@ export class Application {
 
     // ---- Clipboard ----
 
-    private clipboard = '';
+    #clipboard = '';
 
     /** Copies text to the clipboard of the user, also over SSH, and remembers it for `paste`. */
     copy(text: string): void {
-        this.clipboard = text;
-        this.terminal.copy(text);
+        this.#clipboard = text;
+        this.#terminal.copy(text);
     }
 
     /** Pastes the system clipboard where it can be read, and otherwise what was copied in this application. */
     async paste(): Promise<void> {
-        const text = (await this.terminal.paste()) ?? this.clipboard;
+        const text = (await this.#terminal.paste()) ?? this.#clipboard;
         if (text) {
             this.dispatch({ type: 'paste', text });
         }
@@ -617,42 +621,42 @@ export class Application {
 
     /** Handles one input event. */
     dispatch(event: InputEvent): void {
-        if (!this.running) {
+        if (!this.#running) {
             return;
         }
         if (event.type === 'resize') {
             this.closePopups();
-            this.arrange();
+            this.#arrange();
             this.invalidate();
         } else if (event.type === 'key') {
-            this.dispatchKey(event);
+            this.#dispatchKey(event);
         } else if (this.tooSmall) {
             return;
         } else if (event.type === 'mouse') {
-            this.dispatchMouse(event);
+            this.#dispatchMouse(event);
         } else if (event.type === 'paste') {
-            this.bubble(view => view.onPaste(event.text));
+            this.#bubble(view => view.onPaste(event.text));
         }
         this.invalidate();
     }
 
-    private bubble(handle: (view: View) => boolean): boolean {
+    #bubble(handle: (view: View) => boolean): boolean {
         const top = this.topPopup;
         if (top) {
             return handle(top);
         }
-        const chain = this.focusChain;
+        const chain = this.#focusChain;
         return [...chain].reverse().some(handle);
     }
 
-    private dispatchKey(event: KeyEvent): void {
-        const wasEscaped = this.escaped;
-        if (this.escaped) {
-            this.escaped = false;
+    #dispatchKey(event: KeyEvent): void {
+        const wasEscaped = this.#escaped;
+        if (this.#escaped) {
+            this.#escaped = false;
             this.setHint('');
         }
         if (event.key === 'Ctrl+C' && this.tooSmall) {
-            this.interrupt();
+            this.#interrupt();
             return;
         }
         if (this.tooSmall) {
@@ -663,33 +667,33 @@ export class Application {
             active.moveKey(event);
             return;
         }
-        if (wasEscaped && this.escapedKey(event)) {
+        if (wasEscaped && this.#escapedKey(event)) {
             return;
         }
-        if (this.bubble(view => view.onKey(event)) || this.topPopup) {
+        if (this.#bubble(view => view.onKey(event)) || this.topPopup) {
             return;
         }
-        if (this.shortcut(event) || this.onKey(event)) {
+        if (this.#shortcut(event) || this.onKey(event)) {
             return;
         }
         if (event.key === 'Ctrl+C') {
-            this.interrupt();
+            this.#interrupt();
         } else if (event.key === 'Esc' && !this.desktop.modal && this.menu) {
-            this.escaped = true;
+            this.#escaped = true;
             this.setHint(this.strings.escHint);
         }
     }
 
     /** Esc and then a letter works like Alt and the letter, for terminals and keyboards without Alt. */
-    private escapedKey(event: KeyEvent): boolean {
+    #escapedKey(event: KeyEvent): boolean {
         if (event.char === '' || event.ctrl || event.alt) {
             return false;
         }
         const key = normalizeKey(`Alt+${event.char}`);
-        return this.shortcut({ ...event, key, char: '', alt: true, shift: false });
+        return this.#shortcut({ ...event, key, char: '', alt: true, shift: false });
     }
 
-    private shortcut(event: KeyEvent): boolean {
+    #shortcut(event: KeyEvent): boolean {
         const { modal } = this.desktop;
         // The keys of a dialog work even in an application that shows no status line
         const { active } = this.desktop;
@@ -710,10 +714,10 @@ export class Application {
         if (letter && this.menu?.openByLetter(letter)) {
             return true;
         }
-        return this.defaultKey(event.key);
+        return this.#defaultKey(event.key);
     }
 
-    private defaultKey(key: string): boolean {
+    #defaultKey(key: string): boolean {
         const number = /^Alt\+([1-9])$/.exec(key)?.[1];
         if (number) {
             const window = this.desktop.windows.find(item => item.number === Number(number));
@@ -741,33 +745,33 @@ export class Application {
         return true;
     }
 
-    private interrupt(): void {
+    #interrupt(): void {
         const now = Date.now();
-        if (now - this.interrupted < 2000) {
-            this.stop(undefined);
+        if (now - this.#interrupted < 2000) {
+            this.#stop(undefined);
             return;
         }
-        this.interrupted = now;
+        this.#interrupted = now;
         const text = this.strings.pressAgainToExit;
         this.setHint(text);
         this.after(2000, () => {
-            if (this.hintText === text) {
+            if (this.#hintText === text) {
                 this.setHint('');
             }
         });
     }
 
-    private dispatchMouse(event: MouseEvent): void {
-        if (this.capture && (event.action === 'drag' || event.action === 'up')) {
-            const view = this.capture;
-            this.sendMouse(view, event);
+    #dispatchMouse(event: MouseEvent): void {
+        if (this.#capture && (event.action === 'drag' || event.action === 'up')) {
+            const view = this.#capture;
+            this.#sendMouse(view, event);
             if (event.action === 'up') {
-                this.capture = null;
+                this.#capture = null;
             }
             return;
         }
-        if (this.popups.length) {
-            this.popupMouse(event);
+        if (this.#popups.length) {
+            this.#popupMouse(event);
             return;
         }
         const target = this.viewAt(event.x, event.y);
@@ -775,24 +779,24 @@ export class Application {
             return;
         }
         if (event.action === 'down') {
-            this.focusAt(target);
-            if (event.button === 'right' && this.openContextMenu(target, event)) {
+            this.#focusAt(target);
+            if (event.button === 'right' && this.#openContextMenu(target, event)) {
                 return;
             }
         }
         for (let view: View | null = target; view; view = view.parent) {
-            if (this.sendMouse(view, event)) {
+            if (this.#sendMouse(view, event)) {
                 // A menu opened by this press gets the rest of the movement itself
-                if (event.action === 'down' && !this.popups.length) {
-                    this.capture = view;
+                if (event.action === 'down' && !this.#popups.length) {
+                    this.#capture = view;
                 }
                 return;
             }
         }
     }
 
-    private popupMouse(event: MouseEvent): void {
-        const hit = [...this.popups].reverse().find(popup => contains(popup.bounds, event.x, event.y));
+    #popupMouse(event: MouseEvent): void {
+        const hit = [...this.#popups].reverse().find(popup => contains(popup.bounds, event.x, event.y));
         if (hit) {
             hit.onMouse({ ...event, x: event.x - hit.x, y: event.y - hit.y });
             return;
@@ -805,14 +809,15 @@ export class Application {
         }
     }
 
-    private sendMouse(view: View, event: MouseEvent): boolean {
+    #sendMouse(view: View, event: MouseEvent): boolean {
         const origin = view.toScreen(0, 0);
         return view.onMouse({ ...event, x: event.x - origin.x, y: event.y - origin.y });
     }
 
     /** The innermost view at a point of the screen. Behind a modal window nothing is found. */
     viewAt(x: number, y: number): View | null {
-        const { statusLine, menu, desktop } = this;
+        const { menu, desktop } = this;
+        const statusLine = this.#statusLine;
         const { modal } = desktop;
         if (statusLine && y === statusLine.y) {
             return statusLine;
@@ -837,7 +842,7 @@ export class Application {
         return view;
     }
 
-    private focusAt(target: View): void {
+    #focusAt(target: View): void {
         for (let view: View | null = target; view && view !== this.desktop; view = view.parent) {
             if (view.canFocus) {
                 view.focus();
@@ -846,7 +851,7 @@ export class Application {
         }
     }
 
-    private openContextMenu(target: View, event: MouseEvent): boolean {
+    #openContextMenu(target: View, event: MouseEvent): boolean {
         for (let view: View | null = target; view; view = view.parent) {
             if (view.contextMenu) {
                 this.openMenu(view.contextMenu, event.x, event.y);

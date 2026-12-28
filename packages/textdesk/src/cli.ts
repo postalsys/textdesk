@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { generateTypes } from './forms/typegen.js';
 import { version } from './package-info.js';
+import { runPattern } from './pattern.js';
 
 const USAGE = `textdesk ${version}
 
@@ -10,6 +11,8 @@ Usage:
   textdesk types <file or folder>...   Write a .ts file with types next to every
                                        .form.json and .board.json file
   textdesk types --check <...>         Only check that the .ts files are up to date
+  textdesk pattern                     Show a test pattern: frames, colours,
+                                       character widths, keys and the mouse
   textdesk --version
 `;
 
@@ -71,6 +74,10 @@ async function main(args: string[]): Promise<number> {
     const targets = rest.filter(arg => arg !== '--check');
     if (command === 'types' && targets.length) {
         return types(targets, rest.includes('--check'));
+    }
+    if (command === 'pattern') {
+        await runPattern();
+        return 0;
     }
     console.error(USAGE);
     return command === '--help' || command === 'help' ? 0 : 1;

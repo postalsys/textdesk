@@ -20,6 +20,9 @@ export interface RendererOptions {
 // Unchanged cells shorter than this are cheaper to write again than to jump over
 const MAX_GAP = 4;
 
+/** True for characters made of several code points, such as a heart with an emoji mark or a flag. */
+const isComposed = (char: string): boolean => char.length > ((char.codePointAt(0) ?? 0) > 0xffff ? 2 : 1);
+
 /** Turns a screen buffer into the shortest reasonable update of what the terminal already shows. */
 export class Renderer {
     private front: ScreenBuffer | null = null;
@@ -104,8 +107,14 @@ export class Renderer {
                     parts.push(this.styles[style]);
                 }
                 const char = chars[index];
+                const wide = x + 1 < width && chars[index + 1] === '';
+                if (wide && isComposed(char)) {
+                    // Terminals disagree about the width of composed emoji. Where one takes a single cell, the
+                    // second one would keep its old content, so both get their background first
+                    parts.push('  ', moveTo(x, y));
+                }
                 parts.push(char);
-                at = this.columnAfter(char, x, width, chars[index + 1] === '' && x + 1 < width);
+                at = this.columnAfter(char, x, width, wide);
             }
         }
         return parts.join('');

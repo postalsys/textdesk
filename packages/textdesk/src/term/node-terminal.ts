@@ -140,6 +140,7 @@ export class NodeTerminal implements Terminal {
                     (capabilities.resizeReports ? ansi.disableResizeReports : '') +
                     ansi.disableMouse +
                     ansi.disablePaste +
+                    ansi.restoreAltEscape +
                     ansi.endSync +
                     ansi.enableWrap +
                     ansi.resetStyle +
@@ -160,6 +161,7 @@ export class NodeTerminal implements Terminal {
             ansi.enterAltScreen +
             ansi.disableWrap +
             ansi.enablePaste +
+            ansi.enableAltEscape +
             (this.options.mouse === false ? '' : ansi.enableMouse) +
             (capabilities.resizeReports ? ansi.enableResizeReports : '') +
             (capabilities.kittyKeyboard ? ansi.enableKittyKeyboard : '') +
