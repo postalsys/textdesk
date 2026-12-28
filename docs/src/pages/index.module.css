@@ -1,0 +1,35 @@
+.hero {
+    padding: 4rem 0;
+    background: var(--vga-blue);
+    color: #ffffff;
+}
+
+.title {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 3.25rem;
+}
+
+.tagline {
+    max-width: 36rem;
+    font-size: 1.35rem;
+}
+
+/* A Turbo Vision button: green, square, with a hard shadow */
+.button {
+    display: inline-block;
+    margin: 0 0.6rem 0.6rem 0;
+    padding: 0.5rem 1.75rem;
+    background: var(--vga-green);
+    color: #000000;
+    font-family: var(--ifm-font-family-monospace);
+    box-shadow: 0.5rem 0.5rem 0 #000000;
+}
+
+.button b {
+    color: var(--vga-yellow);
+}
+
+.screen {
+    display: block;
+    margin-top: 2.5rem;
+}

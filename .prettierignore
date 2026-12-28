@@ -5,3 +5,6 @@ package-lock.json
 CHANGELOG.md
 **/src/package-info.ts
 plan
+# the Docusaurus site: build output and generated files
+docs/build
+docs/.docusaurus

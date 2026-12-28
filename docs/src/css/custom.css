@@ -1,0 +1,68 @@
+/* The colours of the framework: the 16 colours of a VGA text screen */
+:root {
+    --vga-blue: #0000aa;
+    --vga-green: #00aa00;
+    --vga-gray: #aaaaaa;
+    --vga-red: #aa0000;
+    --vga-light-cyan: #55ffff;
+    --vga-yellow: #ffff55;
+
+    --ifm-color-primary: #0000aa;
+    --ifm-color-primary-dark: #000099;
+    --ifm-color-primary-darker: #000090;
+    --ifm-color-primary-darkest: #000077;
+    --ifm-color-primary-light: #0000bb;
+    --ifm-color-primary-lighter: #0000c4;
+    --ifm-color-primary-lightest: #0000dd;
+    --ifm-code-font-size: 92%;
+    --ifm-global-radius: 2px;
+    --ifm-button-border-radius: 0;
+    --docusaurus-highlighted-code-line-bg: rgba(0, 0, 170, 0.1);
+}
+
+[data-theme='dark'] {
+    --ifm-color-primary: #55d5ff;
+    --ifm-color-primary-dark: #30caff;
+    --ifm-color-primary-darker: #1ec5ff;
+    --ifm-color-primary-darkest: #00aae6;
+    --ifm-color-primary-light: #7ae0ff;
+    --ifm-color-primary-lighter: #8ce5ff;
+    --ifm-color-primary-lightest: #c3f2ff;
+    --docusaurus-highlighted-code-line-bg: rgba(85, 213, 255, 0.15);
+}
+
+.footer--dark {
+    --ifm-footer-background-color: #000055;
+}
+
+.sidebar-ecosystem {
+    margin: 24px 12px 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ifm-toc-border-color);
+}
+
+.sidebar-ecosystem__title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-bottom: 10px;
+}
+
+.sidebar-ecosystem a {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--ifm-menu-color);
+    text-decoration: none;
+}
+
+.sidebar-ecosystem strong {
+    display: block;
+    font-size: 14px;
+}
+
+.sidebar-ecosystem span {
+    display: block;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ifm-color-emphasis-700);
+}

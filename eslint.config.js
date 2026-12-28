@@ -13,7 +13,8 @@ const unusedVarsOptions = {
 
 export default defineConfig([
     {
-        ignores: ['**/node_modules/**', '**/coverage/**', '**/dist/**', 'plan/**']
+        // docs/ is the Docusaurus site of textdesk.postalsys.com, a project of its own (docs/package.json)
+        ignores: ['**/node_modules/**', '**/coverage/**', '**/dist/**', 'plan/**', 'docs/**']
     },
     {
         files: ['**/*.js', '**/*.cjs', '**/*.mjs', '**/*.ts'],
