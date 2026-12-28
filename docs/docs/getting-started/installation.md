@@ -12,7 +12,7 @@ npm install textdesk
 ## Requirements
 
 - **Node.js 22 or newer.**
-- **Linux, macOS or WSL.** Windows without WSL is not supported.
+- **Linux, macOS or WSL.** Windows without WSL is not supported for programs of your own. The designer has a [program for Windows](../designer/overview.md#without-nodejs).
 - **An interactive terminal** with at least 40 columns and 15 rows. In a smaller one, the application shows how much room it needs and continues when there is enough.
 
 `run()` rejects with `This program needs an interactive terminal` when standard input or output is not a terminal, for example in a pipe or a CI job, or when `TERM` is `dumb`.
@@ -60,6 +60,8 @@ The [visual designer](../designer/overview.md) is a package of its own, installe
 ```bash
 npm install --save-dev textdesk-designer
 ```
+
+It can also be [downloaded as a single program](../designer/overview.md#without-nodejs) for macOS, Linux and Windows.
 
 ## See Also
 

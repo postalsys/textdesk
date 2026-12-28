@@ -14,6 +14,32 @@ npx textdesk-designer forms/token.form.json
 
 A file that does not exist yet is started as a new one. The ending of its name decides what it becomes: `.form.json` for a [dialog](forms.md), `.board.json` for a [dashboard](dashboards.md). Without a name, the designer starts with an empty dialog.
 
+## Without Node.js
+
+The designer is also a single program for each system, which needs no Node.js:
+
+| System               | Download                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| macOS, Apple silicon | [textdesk-designer-arm.pkg](https://github.com/postalsys/textdesk/releases/latest/download/textdesk-designer-arm.pkg), an installer |
+| Linux, x64           | [textdesk-designer.tar.gz](https://github.com/postalsys/textdesk/releases/latest/download/textdesk-designer.tar.gz)                 |
+| Windows, x64         | [textdesk-designer.exe](https://github.com/postalsys/textdesk/releases/latest/download/textdesk-designer.exe)                       |
+
+The installer puts the command `textdesk-designer` into `/usr/local/bin`. On Linux, unpack it to a folder in your path:
+
+```bash
+curl -LO https://github.com/postalsys/textdesk/releases/latest/download/textdesk-designer.tar.gz
+sudo tar -xzf textdesk-designer.tar.gz -C /usr/local/bin
+textdesk-designer forms/token.form.json
+```
+
+On Windows, run the program in a terminal, not with a double click, so that it can be given a file:
+
+```powershell
+.\textdesk-designer.exe forms\token.form.json
+```
+
+The files for macOS and Windows are signed by Postal Systems OÜ. [hashes.txt](https://github.com/postalsys/textdesk/releases/latest/download/hashes.txt) lists the checksums of all files, signed with the GPG key `B6F07B59064F9CCA`.
+
 ## Dialogs
 
 <Demo name="designer" arg="token.form.json" rows={34}>

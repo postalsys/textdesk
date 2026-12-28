@@ -39,7 +39,7 @@ Prints the version. `-v` does the same.
 
 ## textdesk-designer
 
-The package `textdesk-designer` installs the [designer](../designer/overview.md).
+The package `textdesk-designer` installs the [designer](../designer/overview.md). It is also [a single program](../designer/overview.md#without-nodejs) that needs no Node.js.
 
 ```bash
 npx textdesk-designer [file]
