@@ -205,6 +205,26 @@ describe('Application', () => {
         await test.stop();
     });
 
+    it('gives a panel the background of its content, and marks a row only where something depends on it', async () => {
+        const plain = new List({ title: 'Plain', pane: 'cyan', items: ['one', 'two'] });
+        const master = new List({ title: 'Master', items: ['three'], onSelect: () => {} });
+        const other = new List({ title: 'Other', items: ['four'] });
+        class App extends Application {
+            override main = new Grid({ panels: { other, plain, master }, layouts: [{ rows: ['other plain master'] }] });
+        }
+        const test = await startApp(new App({ terminal: new TestTerminal(90, 20) }));
+        const buffer = test.buffer();
+        const { cyan, blue } = test.app.theme.panes;
+        const at = (text: string): number => {
+            const { x, y } = test.locate(text);
+            return buffer.attrAt(x, y);
+        };
+        assert.equal(at('Plain'), cyan.frame);
+        assert.equal(at('one'), cyan.text);
+        assert.equal(at('three'), blue.marked);
+        await test.stop();
+    });
+
     it('opens a context menu with the right button', async () => {
         const test = await start();
         test.app.queues.contextMenu = new Menu().item('~P~urge', 'delete');

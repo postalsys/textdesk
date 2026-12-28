@@ -101,6 +101,10 @@ export class Tree<V = unknown> extends ListBase {
         return this.lines[index]?.node.text ?? '';
     }
 
+    protected override get marksRow(): boolean {
+        return this.onSelect !== null;
+    }
+
     protected override rowChanged(): void {
         this.onSelect?.(this.selected);
     }

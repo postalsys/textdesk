@@ -207,6 +207,10 @@ export class Table<R extends object = TableRow> extends ListBase {
         return first ? this.textOf(this.shown[index], first) : '';
     }
 
+    protected override get marksRow(): boolean {
+        return this.onSelect !== null;
+    }
+
     protected override rowChanged(): void {
         this.onSelect?.(this.selected);
     }

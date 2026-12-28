@@ -7,7 +7,8 @@ export class Panel extends Frame {
     readonly content: View;
 
     constructor(content: View) {
-        super({ name: content.name });
+        // The frame has the colours of its content
+        super({ name: content.name, ...(content.pane ? { pane: content.pane } : {}) });
         this.content = content;
         this.add(content);
         content.framed = true;

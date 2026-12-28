@@ -261,6 +261,11 @@ export abstract class ListBase extends View {
         return true;
     }
 
+    /** Shows which row is the current one while the focus is elsewhere. Only useful when something else depends on that row. */
+    protected get marksRow(): boolean {
+        return false;
+    }
+
     protected colorsFor(canvas: Canvas): ListColors {
         const { colors, theme, pane } = canvas;
         if (pane === 'gray') {
@@ -291,9 +296,10 @@ export abstract class ListBase extends View {
             rows.text(1, 0, text, colors.muted, width - 2);
         }
         const focused = this.focused && !this.#editingFilter;
+        const marked = this.marksRow || canvas.pane === 'gray';
         for (let y = 0; y < this.visibleRows && this.top + y < this.count; y++) {
             const index = this.top + y;
-            const attr = index === this.row ? (focused ? colors.current : colors.marked) : null;
+            const attr = index !== this.row ? null : focused ? colors.current : marked ? colors.marked : null;
             if (attr !== null && focused) {
                 rows.fill(0, y, width, 1, attr);
             }

@@ -63,11 +63,12 @@ export class Gauge extends Chart<GaugeData> {
         const start = labels ? labels + 2 : 1;
         const width = this.width - start - texts - 2;
         items.slice(0, this.height).forEach((item, y) => {
-            canvas.text(1, y, item.label ?? '', colors.muted, this.width - 2);
             if (!('value' in item)) {
+                canvas.text(1, y, item.label, colors.muted, this.width - textWidth(item.text) - 3);
                 canvas.textRight(this.width - 1, y, item.text, item.tone ? canvas.tone(item.tone) : colors.strong);
                 return;
             }
+            canvas.text(1, y, item.label ?? '', colors.muted, this.width - 2);
             const share = Math.max(0, Math.min(1, item.value / (item.max ?? 100) || 0));
             if (width >= 3) {
                 const tone = canvas.tone(item.tone ?? this.toneOf(share));
