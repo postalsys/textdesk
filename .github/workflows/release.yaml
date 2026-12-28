@@ -1,0 +1,49 @@
+name: Manage Release
+
+on:
+    push:
+        branches:
+            - master
+
+permissions:
+    contents: write
+    pull-requests: write
+    issues: write
+
+# release-please opens or updates the release pull request on every push to master. Merging that pull
+# request creates the releases, and the publish job then puts both packages on npm.
+jobs:
+    release_please:
+        name: Create or prepare release
+        runs-on: ubuntu-latest
+        outputs:
+            releases_created: ${{ steps.release.outputs.releases_created }}
+        steps:
+            - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+              id: release
+
+    publish:
+        name: Publish NPM packages
+        runs-on: ubuntu-latest
+        needs: release_please
+        # This job has to stay in this file: npm trusted publishing (OIDC, which is why there is no
+        # token secret) is bound to the repository and the name of the workflow file
+        if: needs.release_please.outputs.releases_created == 'true'
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+                  registry-url: 'https://registry.npmjs.org'
+                  package-manager-cache: false
+            - run: npm ci
+            - run: npm run build
+            - run: npm test
+            # The framework first, because the designer depends on exactly this version of it
+            - run: npm publish --provenance --access public
+              working-directory: packages/textdesk
+            - run: npm publish --provenance --access public
+              working-directory: packages/designer

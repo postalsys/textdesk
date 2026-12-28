@@ -123,4 +123,8 @@ function levelOf(line: string): (typeof LEVELS)[number] {
     return LEVELS.find(([, pattern]) => pattern.test(line)) ?? LEVELS.at(-1)!;
 }
 
-await new LogViewer({ title: 'Log viewer' }).run();
+// No top-level await, so that the sample can also be built into a single binary
+new LogViewer({ title: 'Log viewer' }).run().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+});

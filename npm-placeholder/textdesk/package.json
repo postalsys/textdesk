@@ -1,0 +1,13 @@
+{
+    "name": "textdesk",
+    "version": "0.0.1",
+    "description": "Text user interface framework for dashboards and control panels, in the style of Borland Turbo Vision",
+    "license": "MIT",
+    "author": "Postal Systems OÜ",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/postalsys/textdesk.git",
+        "directory": "packages/textdesk"
+    },
+    "homepage": "https://github.com/postalsys/textdesk"
+}

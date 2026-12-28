@@ -1,0 +1,13 @@
+{
+    "name": "textdesk-designer",
+    "version": "0.0.1",
+    "description": "Visual designer for textdesk dashboards and dialogs, in the terminal",
+    "license": "MIT",
+    "author": "Postal Systems OÜ",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/postalsys/textdesk.git",
+        "directory": "packages/designer"
+    },
+    "homepage": "https://github.com/postalsys/textdesk"
+}

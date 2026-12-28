@@ -4,26 +4,30 @@
     "type": "module",
     "description": "Workspace of textdesk, a text user interface framework in the style of Borland Turbo Vision",
     "workspaces": [
-        "packages/*",
+        "packages/textdesk",
+        "packages/designer",
         "samples"
     ],
     "scripts": {
         "build": "npm run build --workspaces --if-present",
         "typecheck": "npm run typecheck --workspaces --if-present",
-        "lint": "npm run build && npm run typecheck && eslint .",
+        "lint": "npm run build && npm run typecheck && npm run types:check && eslint .",
         "lint:fix": "eslint . --fix",
         "test": "npm run build && npm test --workspaces --if-present",
         "test:cjs": "npm run build && npm run test:cjs --workspaces --if-present",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "update": "rm -rf node_modules package-lock.json && ncu -u --workspaces --root && npm install"
+        "update": "rm -rf node_modules package-lock.json && ncu -u --workspaces --root && npm install",
+        "types:check": "node packages/textdesk/dist/esm/cli.js types --check samples"
     },
     "devDependencies": {
         "@types/node": "22.20.8",
         "c8": "12.0.0",
+        "esbuild": "0.28.2",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "globals": "17.15.1",
+        "postject": "1.0.0-alpha.6",
         "prettier": "3.10.3",
         "tsx": "4.23.16",
         "typescript": "6.0.3",

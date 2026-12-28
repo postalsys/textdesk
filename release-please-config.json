@@ -1,0 +1,21 @@
+{
+    "release-type": "node",
+    "pull-request-title-pattern": "chore${scope}: release ${version} [skip-ci]",
+    "separate-pull-requests": false,
+    "release-as": "1.0.0",
+    "packages": {
+        "packages/textdesk": {
+            "component": "textdesk",
+            "extra-files": [{ "type": "json", "path": "/package-lock.json", "jsonpath": "$.packages['packages/textdesk'].version" }]
+        },
+        "packages/designer": {
+            "component": "textdesk-designer",
+            "extra-files": [
+                { "type": "json", "path": "/package-lock.json", "jsonpath": "$.packages['packages/designer'].version" },
+                { "type": "json", "path": "/package-lock.json", "jsonpath": "$.packages['packages/designer'].dependencies.textdesk" },
+                { "type": "json", "path": "package.json", "jsonpath": "$.dependencies.textdesk" }
+            ]
+        }
+    },
+    "plugins": [{ "type": "linked-versions", "groupName": "textdesk", "components": ["textdesk", "textdesk-designer"] }]
+}

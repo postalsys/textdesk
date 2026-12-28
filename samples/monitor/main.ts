@@ -100,4 +100,8 @@ class Monitor extends Application {
     }
 }
 
-await new Monitor({ title: 'System monitor' }).run();
+// No top-level await, so that the sample can also be built into a single binary
+new Monitor({ title: 'System monitor' }).run().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+});
