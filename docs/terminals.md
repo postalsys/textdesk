@@ -6,16 +6,17 @@ At start, the framework asks the terminal what it can do. It does not go by name
 
 ## Tested
 
-| Terminal                     | Version | How                             |
-| ---------------------------- | ------- | ------------------------------- |
-| Rex                          | 1.0.1   | in use                          |
-| kitty                        | 0.45.0  | test pattern, keys and mouse    |
-| Ghostty                      | 1.3.0   | test pattern, keys and mouse    |
-| Alacritty                    | 0.16.1  | test pattern, keys and mouse    |
-| GNOME Terminal (VTE)         | 0.84    | test pattern, keys and mouse    |
-| xterm                        | 407     | test pattern, keys and mouse    |
-| tmux                         | 3.6     | samples, resizing               |
-| xterm.js, which VS Code uses | 6.0     | automated tests on every commit |
+| Terminal                     | Version  | How                             |
+| ---------------------------- | -------- | ------------------------------- |
+| Rex                          | 1.0.1    | in use                          |
+| kitty                        | 0.45.0   | test pattern, keys and mouse    |
+| Ghostty                      | 1.3.0    | test pattern, keys and mouse    |
+| Alacritty                    | 0.16.1   | test pattern, keys and mouse    |
+| GNOME Terminal (VTE)         | 0.84     | test pattern, keys and mouse    |
+| WezTerm                      | 20240203 | test pattern, keys and mouse    |
+| xterm                        | 407      | test pattern, keys and mouse    |
+| tmux                         | 3.6      | samples, resizing               |
+| xterm.js, which VS Code uses | 6.0      | automated tests on every commit |
 
 ## What is used, and what happens without it
 

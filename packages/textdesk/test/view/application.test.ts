@@ -369,6 +369,24 @@ describe('Lifecycle', () => {
         assert.equal(count, after);
     });
 
+    it('sends little when little changes, also on a large screen', async () => {
+        const test = await start(217, 48);
+        const window = test.app.desktop.open(new Window({ x: 20, y: 5, width: 60, height: 20 }));
+        window.setContent(new List({ items: ['one'] }));
+        const measure = async (change: () => void): Promise<number> => {
+            await new Promise(resolve => setTimeout(resolve, 40));
+            test.terminal.output = '';
+            change();
+            await new Promise(resolve => setTimeout(resolve, 40));
+            return Buffer.byteLength(test.terminal.output);
+        };
+        const value = await measure(() => (test.app.accounts.data = { connected: 413, failing: 14 }));
+        const drag = await measure(() => window.moveTo(21, 5));
+        assert.ok(value > 0 && value < 200, `one value took ${value} bytes`);
+        assert.ok(drag > 0 && drag < 8000, `one step of a drag took ${drag} bytes`);
+        await test.stop();
+    });
+
     it('sends fewer frames to a slow terminal instead of a queue of old ones', async () => {
         const test = await start();
         await new Promise(resolve => setTimeout(resolve, 40));
