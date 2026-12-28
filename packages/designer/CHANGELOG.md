@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/postalsys/textdesk/compare/textdesk-designer-v1.0.1...textdesk-designer-v1.1.0) (2026-12-28)
+
+
+### Miscellaneous Chores
+
+* **textdesk-designer:** Synchronize textdesk versions
+
 ## [1.0.1](https://github.com/postalsys/textdesk/compare/textdesk-designer-v1.0.0...textdesk-designer-v1.0.1) (2026-12-28)
 
 
