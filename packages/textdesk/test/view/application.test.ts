@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Application, BarList, cm, Columns, Grid, key, List, Menu, MenuBar, StatusLine, Table, Window } from '../../src/index.js';
+import { Application, BarList, borlandTheme, cm, Columns, Grid, key, List, Menu, MenuBar, StatusLine, Table, themes, Window } from '../../src/index.js';
 import { startApp, TestTerminal, type AppDriver } from '../../src/testing/index.js';
 
 class Demo extends Application {
@@ -403,6 +403,45 @@ describe('Lifecycle', () => {
         await new Promise(resolve => setTimeout(resolve, 40));
         assert.equal(test.terminal.writes, 1);
         assert.ok(test.shows('19'));
+        await test.stop();
+    });
+});
+
+describe('Badges of the menu bar', () => {
+    const open = async (width: number, theme = borlandTheme): Promise<AppDriver> => {
+        const app = new Application({ terminal: new TestTerminal(width, 15), theme });
+        app.menu = new MenuBar().sub('~F~ile', menu => menu.item('E~x~it', cm.quit));
+        app.menu.badges = [{ text: 'redis.prod.acme.example:6379' }, { text: 'running', tone: 'good' }];
+        return startApp(app);
+    };
+
+    it('stand at the right end, and the first ones give way', async () => {
+        const test = await open(60);
+        const bar = (): string => test.screen().split('\n')[0] ?? '';
+        assert.match(bar(), /File +redis\.prod\.acme\.example:6379 {2}running ?$/);
+        await test.resize(44, 15);
+        assert.match(bar(), /^ *File +running ?$/);
+        (test.app.menu as MenuBar).badges = [{ text: 'a badge that is longer than the whole menu bar' }];
+        await test.settle();
+        assert.match(bar(), /^ *File *$/);
+        await test.stop();
+    });
+
+    it('can be read in every theme', async () => {
+        for (const theme of Object.values(themes)) {
+            const test = await open(40, theme);
+            const { x, y } = test.locate('running');
+            const attr = test.buffer().attrAt(x, y);
+            assert.notEqual(attr & 15, attr >> 4, theme.name);
+            await test.stop();
+        }
+    });
+
+    it('change while the application runs', async () => {
+        const test = await open(40);
+        (test.app.menu as MenuBar).badges = [{ text: 'stopped', tone: 'warning' }];
+        await test.settle();
+        assert.ok(test.shows('stopped') && !test.shows('running'));
         await test.stop();
     });
 });

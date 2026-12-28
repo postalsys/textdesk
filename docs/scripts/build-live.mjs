@@ -10,7 +10,21 @@ const root = path.join(site, '..');
 const output = path.join(site, 'static', 'live');
 
 /** The demos by name. The examples of the pages can all be demos. */
-const EXAMPLES = ['first-dashboard', 'layouts', 'charts', 'lists', 'menus', 'windows', 'dialogs', 'controls', 'themes', 'custom-view', 'form', 'board'];
+const EXAMPLES = [
+    'first-dashboard',
+    'layouts',
+    'charts',
+    'lists',
+    'menus',
+    'tasks',
+    'windows',
+    'dialogs',
+    'controls',
+    'themes',
+    'custom-view',
+    'form',
+    'board'
+];
 const demos = {
     host: path.join(site, 'live/host.ts'),
     designer: path.join(site, 'live/designer.ts'),

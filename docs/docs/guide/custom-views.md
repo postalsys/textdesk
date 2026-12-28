@@ -85,7 +85,7 @@ Coordinates start from 0 at the top left of the view. Nothing outside the view i
 | `horizontal(x, y, width, attr)`          | A line                                                        |
 | `sub(area)`                              | Returns a canvas for a part, with coordinates of its own      |
 
-`canvas.colors` has the colours of the background that the view stands on: `text`, `strong`, `muted`, `heading`, `hot`, `disabled`, `current` and others. `canvas.tone('good')` returns a [colour with a meaning](themes.md#colours-with-a-meaning). Both follow the theme.
+`canvas.colors` has the colours of the background that the view stands on: `text`, `strong`, `muted`, `heading`, `hot`, `disabled`, `current` and others. `canvas.tone('good')` returns a [colour with a meaning](themes.md#colours-with-a-meaning), and `canvas.badge('good')` one for a short text on a coloured background, since version 1.1. All of them follow the theme.
 
 `drawBar` and `drawColumn` draw the bars of the built-in charts, with eight steps per cell.
 

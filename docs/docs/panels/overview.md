@@ -21,10 +21,10 @@ These views are made for a [`Grid`](../guide/layouts.md) or a [`Window`](../guid
 | [`Gauge`](charts.md#gauge)             | How full something is            | `{ label, value, max, text, tone }`, or a list of them    |
 | [`BigNumber`](charts.md#bignumber)     | One number in large digits       | A number, a text, or `{ value, label, note, tone }`       |
 | [`Table`](table.md)                    | Rows and columns                 | Rows as objects or lists                                  |
-| [`List`](lists-and-trees.md#list)      | Lines to choose from             | Texts, or `{ text, value, note, tone }`                   |
+| [`List`](lists-and-trees.md#list)      | Lines to choose from             | Texts, or `{ text, value, note, tone, ... }`              |
 | [`Tree`](lists-and-trees.md#tree)      | Branches that open and close     | `{ text, children, expanded, load, value, note, tone }`   |
 | [`LogView`](log-and-text.md#logview)   | Lines that arrive over time      | Texts, or `{ text, time, source, tone }`                  |
-| [`TextView`](log-and-text.md#textview) | Longer text to read              | A text                                                    |
+| [`TextView`](log-and-text.md#textview) | Longer text to read              | A text, or a list of paragraphs                           |
 
 ## New data
 
