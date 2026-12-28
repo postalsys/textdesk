@@ -69,6 +69,8 @@ Besides the [common options](overview.md#common-options):
 
 Assign `text`, `content` or `data` to replace it. The command `cm.copy` copies the whole text while the view has the focus.
 
+To edit text, use a [`Memo`](../controls/text-fields.md#memo).
+
 ### Headings and colours
 
 A paragraph in `content` is a text, or an object:
@@ -81,8 +83,8 @@ A paragraph in `content` is a text, or an object:
 | `indent`  | Cells in front of every line of the paragraph                      |
 
 ```ts
-const effects = new TextView({
-    title: 'Reset the password',
+new TextView({
+    title: 'Effects',
     content: [
         { text: 'What it does', heading: true },
         { text: 'Sets a new password and ends every open session.', indent: 2 },
@@ -93,9 +95,9 @@ const effects = new TextView({
 });
 ```
 
-`text` holds the same as plain text, one line for each paragraph.
+![A text with two headings, indented paragraphs and one of them in green](/img/screenshots/text-content.png)
 
-To edit text, use a [`Memo`](../controls/text-fields.md#memo).
+`text` holds the same as plain text, one line for each paragraph.
 
 ## See Also
 

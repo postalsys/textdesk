@@ -18,6 +18,7 @@ const CHECKS: Record<string, readonly string[]> = {
     charts: ['Accounts'],
     lists: ['Accounts', '[/]', 'Filter'],
     menus: ['juri@example.com', '[Alt+a]', 'Resume all'],
+    tasks: ['Can keep running', '[ArrowDown]', 'Starts the three accounts'],
     windows: ['New messages', '[F2]', 'Notes'],
     dialogs: ['Answers', '[F8]', 'accounts.json', '[Escape]', '[F2]', 'Delete the account'],
     controls: ['Controls', '[F1]', 'Mail server'],

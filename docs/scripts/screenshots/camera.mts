@@ -49,6 +49,8 @@ interface Area {
 export interface Framing {
     /** Shows only the panel or window with this title. */
     frame?: string;
+    /** Shows only this many rows from the top, without `frame`. */
+    rows?: number;
     /** Cells to show around it. A window has its shadow there. */
     margin?: number;
 }
@@ -251,7 +253,7 @@ export class Camera {
     }
 
     /** Takes the picture. */
-    async save(name: string, { frame, margin = 0 }: Framing = {}): Promise<this> {
+    async save(name: string, { frame, rows, margin = 0 }: Framing = {}): Promise<this> {
         await this.settle();
         await this.#page.evaluate(smoothShades);
         // The cursor is only drawn where the program wants one, and the screen has been painted
@@ -269,6 +271,9 @@ export class Camera {
                 width: Math.min(box.width, (area.x + area.width + margin * 2) * cell.width) - left,
                 height: Math.min(box.height, (area.y + area.height + margin) * cell.height) - top
             };
+        }
+        if (rows) {
+            clip = { ...box, height: rows * (await this.#cell()).height };
         }
         await fs.mkdir(IMAGES, { recursive: true });
         await fs.writeFile(path.join(IMAGES, `${name}.png`), markScale(await this.#page.screenshot({ clip })));

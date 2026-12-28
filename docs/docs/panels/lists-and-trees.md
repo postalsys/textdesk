@@ -37,30 +37,21 @@ Besides the [common options](overview.md#common-options), a list has `items` and
 
 A list with `onSelect` shows its current row also while the focus is elsewhere, because other parts of the screen may depend on it.
 
+In a dialog, a `List` is a [control](../controls/choices.md#list) that holds the chosen value.
+
 ### Groups
 
 An item with `heading` is a line between the items. Keys, clicks and typed letters pass over it, it is never `selected`, and a filter leaves it out. With an empty text it makes a gap.
 
-```ts
-const tasks = new List({
-    title: 'Tasks',
-    items: [
-        { text: 'Sign-in', heading: true },
-        { text: '  Reset the password', value: 'password' },
-        { text: '', heading: true },
-        { text: 'Accounts', heading: true },
-        {
-            text: '  Start paused accounts',
-            value: 'start',
-            note: '3',
-            noteTone: 'warning'
-        },
-        { text: '  Remove all accounts', value: 'remove', disabled: true }
-    ]
-});
+```ts file=tasks.ts#groups
+
 ```
 
-In a dialog, a `List` is a [control](../controls/choices.md#list) that holds the chosen value.
+<Demo name="tasks" rows={16}>
+
+![A list with two groups, a badge and a dimmed item, beside a text with headings](/img/screenshots/tasks.png)
+
+</Demo>
 
 ## Tree
 

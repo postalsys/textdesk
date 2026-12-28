@@ -156,6 +156,17 @@ export const scenes: Record<string, Scene> = {
             await camera.save('context-menu');
         }
     },
+    tasks: {
+        program: example('tasks'),
+        cols: PAGE,
+        rows: 16,
+        shoot: async camera => {
+            await camera.waitFor('Can keep running');
+            await camera.save('tasks');
+            await camera.save('text-content', { frame: 'Effects' });
+            await camera.save('badges', { rows: 1 });
+        }
+    },
     windows: {
         program: example('windows'),
         cols: PAGE,

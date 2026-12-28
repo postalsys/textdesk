@@ -68,10 +68,11 @@ Tables, lists and trees first move to the row under the pointer, so a handler fi
 
 `badges` are short texts at the right end of the menu bar, for what has to be in view on every screen, such as the server the program works on. They are there since version 1.1.
 
-```ts
-const menu = new MenuBar().sub('~F~ile', menu => menu.item('E~x~it', cm.quit));
-menu.badges = [{ text: 'redis.example.com' }, { text: 'running', tone: 'good' }];
+```ts file=tasks.ts#badges
+
 ```
+
+![A menu bar with the name of a server and its state in green at the right end](/img/screenshots/badges.png)
 
 A badge with a `tone` has a [background with a meaning](themes.md#colours-with-a-meaning). Assign a new list to change them. When there is not enough room for all of them, the first ones are left out, so the most important one comes last.
 
