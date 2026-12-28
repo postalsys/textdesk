@@ -32,7 +32,6 @@ Rules that are easy to break:
 - **Screenshots come from a script, never by hand:** `npm run screenshots`, or `npm run screenshots -- charts dialogs` for some scenes of `docs/scripts/screenshots/scenes.mts`. It runs the programs in a pseudo-terminal with xterm.js as the terminal. The same sources give the same files, so run all of it after a change that can be seen, look at what `git status docs/static/img` lists, and commit it. Once: `npx playwright-core install chromium-headless-shell`.
 - **Live demos** (`<Demo name="charts" rows={40}>` around a screenshot, and the page `/live`) are the same programs in the browser. `docs/scripts/build-live.mjs` bundles them, and `docs/live/` has the stand-ins for Node.js. A new import of a `node:` module in the framework needs one there. `npm run check:live` starts each of them.
 - When the API changes, update its page, its example and the screenshots in the same change.
-- `docs/*.md` and `docs/images/` are only there for the links in the npm README of version 1.0.0.
 
 ## Commands
 

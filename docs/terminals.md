@@ -1,3 +1,0 @@
-# Terminals
-
-This page has moved to <https://textdesk.postalsys.com/docs/deployment/terminals>.
