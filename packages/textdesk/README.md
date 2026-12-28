@@ -2,7 +2,7 @@
 
 A text user interface framework for dashboards and control panels, in the style of Borland Turbo Vision. Written in TypeScript for Node.js 22 or newer, without native code and without runtime dependencies.
 
-![The controls gallery in a terminal](https://raw.githubusercontent.com/postalsys/textdesk/master/docs/images/gallery.png)
+![The controls gallery in a terminal](https://textdesk.postalsys.com/img/screenshots/gallery.png)
 
 ```ts
 import { Application, BarList, cm, Grid, StatusLine } from 'textdesk';
@@ -22,11 +22,7 @@ class Demo extends Application {
 await new Demo().run();
 ```
 
-- [Guide](https://github.com/postalsys/textdesk/blob/master/docs/guide.md)
-- [Controls and charts](https://github.com/postalsys/textdesk/blob/master/docs/controls.md)
-- [Forms, dashboards and the designer](https://github.com/postalsys/textdesk/blob/master/docs/designer.md)
-- [Terminals](https://github.com/postalsys/textdesk/blob/master/docs/terminals.md)
-- [Single binaries](https://github.com/postalsys/textdesk/blob/master/docs/binaries.md)
+**[Documentation](https://textdesk.postalsys.com/)** | **[Try it live in the browser](https://textdesk.postalsys.com/live)**
 
 `npx textdesk pattern` shows a test pattern for your terminal.
 

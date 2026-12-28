@@ -2,14 +2,14 @@
 
 Draws dashboards and dialogs for [textdesk](https://www.npmjs.com/package/textdesk) in the terminal and saves them as JSON files with TypeScript types.
 
-![A dialog in the designer](https://raw.githubusercontent.com/postalsys/textdesk/master/docs/images/designer.png)
+![A dialog in the designer](https://textdesk.postalsys.com/img/screenshots/designer-form.png)
 
 ```
 npx textdesk-designer forms/token.form.json
 npx textdesk-designer overview.board.json
 ```
 
-See [Forms, dashboards and the designer](https://github.com/postalsys/textdesk/blob/master/docs/designer.md).
+See the [documentation](https://textdesk.postalsys.com/docs/designer/overview), or [try the designer in the browser](https://textdesk.postalsys.com/live#form-designer).
 
 ## License
 

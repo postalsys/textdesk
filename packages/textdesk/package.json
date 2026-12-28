@@ -54,7 +54,7 @@
     "bugs": {
         "url": "https://github.com/postalsys/textdesk/issues"
     },
-    "homepage": "https://github.com/postalsys/textdesk",
+    "homepage": "https://textdesk.postalsys.com/",
     "devDependencies": {
         "@xterm/addon-unicode-graphemes": "0.4.0",
         "@xterm/headless": "6.0.0"

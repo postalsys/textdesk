@@ -46,7 +46,7 @@
     "bugs": {
         "url": "https://github.com/postalsys/textdesk/issues"
     },
-    "homepage": "https://github.com/postalsys/textdesk/tree/master/packages/designer",
+    "homepage": "https://textdesk.postalsys.com/docs/designer/overview",
     "dependencies": {
         "textdesk": "1.0.0"
     },
