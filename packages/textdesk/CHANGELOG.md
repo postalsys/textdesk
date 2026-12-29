@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/postalsys/textdesk/compare/textdesk-v1.1.0...textdesk-v1.2.0) (2026-12-29)
+
+
+### Features
+
+* run on Windows ([#5](https://github.com/postalsys/textdesk/issues/5)) ([6245134](https://github.com/postalsys/textdesk/commit/624513414de5176d9ba2103bed9874c2874c9a55))
+
 ## [1.1.0](https://github.com/postalsys/textdesk/compare/textdesk-v1.0.1...textdesk-v1.1.0) (2026-12-28)
 
 
