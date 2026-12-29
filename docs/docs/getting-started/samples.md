@@ -26,7 +26,7 @@ node samples/monitor/main.ts
 
 </Demo>
 
-Shows the load of the processor cores, memory, disk, network and processes, and updates every two seconds. F8 stops the highlighted process after a question. It works on Linux and macOS.
+Shows the load of the processor cores, memory, disk, network and processes, and updates every two seconds. F8 stops the highlighted process after a question. It works on Linux, macOS and Windows, where it reads the machine through PowerShell.
 
 Read [its source](https://github.com/postalsys/textdesk/blob/master/samples/monitor/main.ts) for live data, a sorted table that keeps its selection, help topics and a confirmed action.
 

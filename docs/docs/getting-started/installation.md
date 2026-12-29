@@ -11,8 +11,8 @@ npm install textdesk
 
 ## Requirements
 
-- **Node.js 22 or newer.**
-- **Linux, macOS or WSL.** Windows without WSL is not supported for programs of your own. The designer has a [program for Windows](../designer/overview.md#without-nodejs).
+- **Node.js 22 or newer.** On Windows, the mouse needs 22.17, 24.2 or a later version. Earlier ones only pass on the keyboard, see [Terminals](../deployment/terminals.md#windows).
+- **Linux, macOS or Windows.** On Windows 10 and 11, Windows Terminal and the classic console window both work.
 - **An interactive terminal** with at least 40 columns and 15 rows. In a smaller one, the application shows how much room it needs and continues when there is enough.
 
 `run()` rejects with `This program needs an interactive terminal` when standard input or output is not a terminal, for example in a pipe or a CI job, or when `TERM` is `dumb`.

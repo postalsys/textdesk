@@ -80,7 +80,7 @@ override onError(error: unknown): void {
 
 ## The terminal is always restored
 
-The application switches the terminal to a separate screen and turns on mouse reports and other modes. All of it is undone when the application ends, when an error is thrown anywhere in the process, on `process.exit()`, and on the signals SIGINT, SIGTERM, SIGHUP and SIGQUIT. The error message of a crash is printed on the normal screen.
+The application switches the terminal to a separate screen and turns on mouse reports and other modes. All of it is undone when the application ends, when an error is thrown anywhere in the process, on `process.exit()`, and on the signals SIGINT, SIGTERM, SIGHUP and SIGQUIT. On Windows, that includes Ctrl+Break and closing the window. The error message of a crash is printed on the normal screen.
 
 If another program has written to the terminal meanwhile, `refreshScreen()` draws everything again.
 

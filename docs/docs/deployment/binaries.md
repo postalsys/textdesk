@@ -1,6 +1,6 @@
 ---
 title: Single binaries
-description: Turn a textdesk program into one executable file for Linux or macOS with the single executable applications of Node.js, or with pkg.
+description: Turn a textdesk program into one executable file for Linux, macOS or Windows with the single executable applications of Node.js, or with pkg.
 ---
 
 # Single binaries
@@ -52,6 +52,7 @@ const form = await loadForm(design);
 
 - A binary runs on the system and processor type it was built on. Build once for each, for example in a CI matrix.
 - On macOS, a program needs a signature. The script signs it for the present machine. To give the file to others, sign it with a Developer ID certificate and have it notarized.
+- On Windows, give the output file a name that ends in `.exe`. The program carries no valid signature, so sign it before you give it to others.
 
 ## pkg
 
@@ -60,6 +61,6 @@ const form = await loadForm(design);
 ## See Also
 
 - [Forms from files](../designer/forms.md#loadform) - sources that `loadForm` accepts
-- [Samples](../getting-started/samples.md) - the system monitor, which CI builds this way on Linux and macOS
+- [Samples](../getting-started/samples.md) - the system monitor, which CI builds this way on Linux, macOS and Windows
 - [Terminals](terminals.md) - what the target machine needs
 - [Installation](../getting-started/installation.md) - requirements without a binary

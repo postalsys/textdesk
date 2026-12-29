@@ -1,6 +1,6 @@
 ---
 title: Terminals
-description: Terminals that textdesk was tested with, how it finds out what a terminal can do, keys that do not arrive, and settings for macOS.
+description: Terminals that textdesk was tested with, how it finds out what a terminal can do, keys that do not arrive, and settings for macOS and Windows.
 ---
 
 # Terminals
@@ -30,21 +30,22 @@ At the start, the framework asks the terminal what it can do. It does not go by 
 | xterm                        | 407                   | test pattern, keys and mouse    |
 | tmux                         | 3.6                   | samples, resizing               |
 | xterm.js, which VS Code uses | 6.0                   | automated tests on every commit |
+| Windows pseudo console       | Windows Server 2025   | automated tests on every commit |
 
 The smallest terminal is 40 columns by 15 rows. Below that, the application waits until there is more room.
 
 ## What is used
 
-| Feature                                 | Without it                                                         | In `app.capabilities`  |
-| --------------------------------------- | ------------------------------------------------------------------ | ---------------------- |
-| 24-bit colours                          | The nearest of 256 colours, then 16, then bold and reverse video   | `colors`               |
-| Synchronized output                     | The same output without the guarantee, which can flicker           | `sync`                 |
-| Kitty keyboard protocol                 | The older key codes, where some combinations can not be told apart | `kittyKeyboard`        |
-| Size reports in the input               | The resize signal                                                  | `resizeReports`        |
-| Joined emoji, skin tones and flags      | The first emoji alone, and the two letters of a flag               | `joinedEmoji`, `flags` |
-| Mouse reports                           | The keyboard                                                       |                        |
-| Bracketed paste                         | Pasted text arrives as typed keys                                  |                        |
-| Clipboard through the terminal (OSC 52) | `pbcopy`, `wl-copy`, `xclip` or `xsel`, only in local sessions     |                        |
+| Feature                                 | Without it                                                                 | In `app.capabilities`  |
+| --------------------------------------- | -------------------------------------------------------------------------- | ---------------------- |
+| 24-bit colours                          | The nearest of 256 colours, then 16, then bold and reverse video           | `colors`               |
+| Synchronized output                     | The same output without the guarantee, which can flicker                   | `sync`                 |
+| Kitty keyboard protocol                 | The older key codes, where some combinations can not be told apart         | `kittyKeyboard`        |
+| Size reports in the input               | The resize signal                                                          | `resizeReports`        |
+| Joined emoji, skin tones and flags      | The first emoji alone, and the two letters of a flag                       | `joinedEmoji`, `flags` |
+| Mouse reports                           | The keyboard                                                               |                        |
+| Bracketed paste                         | Pasted text arrives as typed keys                                          |                        |
+| Clipboard through the terminal (OSC 52) | `pbcopy`, `wl-copy`, `xclip`, `xsel` or PowerShell, only in local sessions |                        |
 
 ## Environment variables
 
@@ -72,6 +73,21 @@ On a Mac, let Option send Alt:
 - **Ghostty:** `macos-option-as-alt = true`
 - **kitty:** `macos_option_as_alt yes`
 
+## Windows
+
+Windows Terminal and the classic console window both work, with `cmd.exe`, PowerShell or any other shell in them.
+
+| Node.js                                  | Keyboard | Mouse and bracketed paste |
+| ---------------------------------------- | -------- | ------------------------- |
+| 22.17 and later 22.x, 24.2 and later, 26 | yes      | yes                       |
+| 22.0 to 22.16, 24.0 and 24.1             | yes      | no                        |
+
+The earlier versions translate the keys themselves and drop everything else. Without bracketed paste, a line break in pasted text acts as Enter. They also send the same codes for Shift+F1 and F11, and for Shift+F2 and F12, which arrive as F11 and F12.
+
+- **Colours:** 24-bit colours are used unless `TEXTDESK_COLORS` or `NO_COLOR` says otherwise, because older consoles show them without saying so.
+- **Clipboard:** Ctrl+V reads it with PowerShell, which takes a moment to start. Ctrl+Shift+V and Shift+Insert paste through the terminal, at once.
+- **Keys that Windows takes:** Alt+F4 closes the whole window and Alt+Space opens its menu. Windows Terminal uses Alt+Enter and F11 for the full screen. Do not give these to commands.
+
 ## Selecting text with the mouse
 
 While an application runs, the terminal sends mouse events to it. Hold Shift to select text as usual, or Option in Terminal and iTerm2.
@@ -93,7 +109,7 @@ const app = new Demo({ terminal: new NodeTerminal({ mouse: false }) });
 | Option            | Default                    | Meaning                                                           |
 | ----------------- | -------------------------- | ----------------------------------------------------------------- |
 | `mouse`           | `true`                     | `false` leaves the mouse to the terminal                          |
-| `clipboardTools`  | `true`                     | `false` never runs programs such as `xclip`                       |
+| `clipboardTools`  | `true`                     | `false` never runs programs such as `xclip` or PowerShell         |
 | `probeTimeout`    | `1000`                     | How long to wait for the answers of the terminal, in milliseconds |
 | `input`, `output` | the streams of the process | Other terminal streams                                            |
 | `env`             | `process.env`              | Other environment variables                                       |

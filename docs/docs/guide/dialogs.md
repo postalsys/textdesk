@@ -109,7 +109,7 @@ The task gets two arguments:
 | `title`   | by mode            | Title in the frame                                                                   |
 | `hidden`  | `false`            | Shows files whose name starts with a dot                                             |
 
-The user can type a path, a name or another pattern, and `~` stands for the home folder. With `'save'`, the dialog asks before it returns the name of an existing file. It only chooses a name: reading and writing is up to the program.
+The user can type a path, a name or another pattern, and `~` stands for the home folder. On Windows, the list of drives is above the top folder of each drive. With `'save'`, the dialog asks before it returns the name of an existing file. It only chooses a name: reading and writing is up to the program.
 
 ## Dialogs of your own
 
