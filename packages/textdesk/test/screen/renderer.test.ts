@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import xterm from '@xterm/headless';
-import graphemes from '@xterm/addon-unicode-graphemes';
 import { ScreenBuffer } from '../../src/screen/buffer.js';
 import { Renderer } from '../../src/screen/renderer.js';
 import { nearest256, parseHex, styleTable, VGA } from '../../src/term/colors.js';
+import { UnicodeGraphemesAddon } from '../graphemes-addon.js';
 
 const WIDTH = 40;
 const HEIGHT = 12;
 
 function emulator(): InstanceType<typeof xterm.Terminal> {
     const terminal = new xterm.Terminal({ cols: WIDTH, rows: HEIGHT, allowProposedApi: true });
-    terminal.loadAddon(new graphemes.UnicodeGraphemesAddon());
+    terminal.loadAddon(new UnicodeGraphemesAddon());
     return terminal;
 }
 

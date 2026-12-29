@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import graphemes from '@xterm/addon-unicode-graphemes';
 import xterm from '@xterm/headless';
+import { UnicodeGraphemesAddon } from '../graphemes-addon.js';
 
 const file = (name: string): string => fileURLToPath(new URL(name, import.meta.url));
 const WINDOWS = process.platform === 'win32';
@@ -33,7 +33,7 @@ class Session {
     constructor(mode: string, options: { cols?: number; rows?: number; mute?: boolean; env?: NodeJS.ProcessEnv } = {}) {
         const { cols = 90, rows = 26 } = options;
         this.emulator = new xterm.Terminal({ cols, rows, allowProposedApi: true });
-        this.emulator.loadAddon(new graphemes.UnicodeGraphemesAddon());
+        this.emulator.loadAddon(new UnicodeGraphemesAddon());
         const args = [file(WINDOWS ? 'host-windows.py' : 'host.py'), String(cols), String(rows), process.execPath, '--import', 'tsx', file('app.ts'), mode];
         const env = { ...process.env, ...TERM, NO_COLOR: '', NODE_OPTIONS: '', ...options.env };
         this.child = spawn(PYTHON, args, { env, stdio: ['pipe', 'pipe', 'pipe'] });
