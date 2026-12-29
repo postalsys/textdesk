@@ -1,6 +1,6 @@
 {
     "name": "textdesk-designer",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Visual designer for textdesk dashboards and dialogs, in the terminal",
     "type": "module",
     "main": "./dist/cjs/index.js",
@@ -48,7 +48,7 @@
     },
     "homepage": "https://textdesk.postalsys.com/docs/designer/overview",
     "dependencies": {
-        "textdesk": "1.1.0"
+        "textdesk": "1.2.0"
     },
     "devDependencies": {
         "resedit": "3.1.1"
