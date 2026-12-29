@@ -80,5 +80,5 @@ jobs:
             - run: npm ci
             - run: npm run build
             - run: node scripts/build-binary.js samples/monitor/main.ts out/${{ matrix.file }}
-            # The text is one that is only shown once the monitor has read the machine
-            - run: node scripts/check-binary.js out/${{ matrix.file }} "${{ matrix.disk }}"
+            # Shown once the monitor has read the machine: a disk, and the load of a process, which takes two readings on Windows
+            - run: node scripts/check-binary.js out/${{ matrix.file }} "${{ matrix.disk }}" '[1-9]\d*\.\d%|0\.[1-9]%'
