@@ -19,6 +19,7 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "update": "rm -rf node_modules package-lock.json && ncu -u --workspaces --root && npm install",
+        "pattern": "node packages/textdesk/dist/esm/cli.js pattern",
         "types:check": "node packages/textdesk/dist/esm/cli.js types --check samples docs/examples"
     },
     "devDependencies": {

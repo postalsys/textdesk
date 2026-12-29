@@ -12,6 +12,8 @@ export interface Capabilities {
     resizeReports: boolean;
     /** Frame and block characters take exactly one cell. */
     narrowFrames: boolean;
+    /** Has the blocks that fill one to seven eighths of a cell. Without them, bars are drawn in halves. */
+    eighthBlocks: boolean;
     /** Shows an emoji joined from several, such as a woman with a laptop, as one character of two cells. */
     joinedEmoji: boolean;
     /** Gives a symbol with an emoji mark, such as a red heart, two cells. */
@@ -28,6 +30,7 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
     kittyKeyboard: false,
     resizeReports: false,
     narrowFrames: true,
+    eighthBlocks: true,
     joinedEmoji: true,
     wideSymbols: true,
     flags: true,

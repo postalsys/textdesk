@@ -21,7 +21,9 @@ while ($null -ne [Console]::In.ReadLine()) {
         if ($p.Id -ne 0) {
             $time = $null
             $time = $p.TotalProcessorTime
-            @{ pid = $p.Id; name = $p.ProcessName; memory = $p.WorkingSet64; cpu = $(if ($null -ne $time) { $time.TotalSeconds }) }
+            # Not $(if ...) in the table below: without a result that becomes {} in JSON, and not null
+            $cpu = if ($null -ne $time) { $time.TotalSeconds } else { $null }
+            @{ pid = $p.Id; name = $p.ProcessName; memory = $p.WorkingSet64; cpu = $cpu }
         }
         $p.Dispose()
     })

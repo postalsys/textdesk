@@ -71,6 +71,8 @@ node samples/logs/main.ts /var/log/syslog
 node samples/gallery/main.ts
 ```
 
+`npm run pattern` shows the test pattern.
+
 ## License
 
 MIT. All code is written from scratch. Turbo Vision and Borland are names of their respective owners, used here only to describe the style.

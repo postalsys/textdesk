@@ -76,6 +76,14 @@ describe('Renderer', () => {
         assert.ok(renderer.render(buffer, null).includes('  \x1b[1;2H❤️'));
     });
 
+    it('draws halves where the terminal has no blocks of eighths', () => {
+        const buffer = new ScreenBuffer(16, 1);
+        buffer.write(0, 0, '▁▂▃▄▅▆▇█▏▎▍▌▋▊▉█', 0x1f);
+        const draw = (halfBlocks: boolean): string => new Renderer({ depth: '16', sync: false, halfBlocks }).render(buffer, null);
+        assert.ok(draw(true).includes('▄▄▄▄▄███▌▌▌▌▌███'));
+        assert.ok(draw(false).includes('▁▂▃▄▅▆▇█▏▎▍▌▋▊▉█'));
+    });
+
     it('sends only what changed', () => {
         const renderer = new Renderer({ depth: 'truecolor', sync: false });
         renderer.render(new ScreenBuffer(200, 50), null);

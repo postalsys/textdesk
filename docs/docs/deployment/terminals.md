@@ -30,6 +30,8 @@ At the start, the framework asks the terminal what it can do. It does not go by 
 | xterm                        | 407                   | test pattern, keys and mouse    |
 | tmux                         | 3.6                   | samples, resizing               |
 | xterm.js, which VS Code uses | 6.0                   | automated tests on every commit |
+| Windows Terminal             | 1.25                  | test pattern, samples, keys     |
+| Classic console of Windows   | Windows 11            | test pattern, samples, keys     |
 | Windows pseudo console       | Windows Server 2025   | automated tests on every commit |
 
 The smallest terminal is 40 columns by 15 rows. Below that, the application waits until there is more room.
@@ -43,6 +45,7 @@ The smallest terminal is 40 columns by 15 rows. Below that, the application wait
 | Kitty keyboard protocol                 | The older key codes, where some combinations can not be told apart         | `kittyKeyboard`        |
 | Size reports in the input               | The resize signal                                                          | `resizeReports`        |
 | Joined emoji, skin tones and flags      | The first emoji alone, and the two letters of a flag                       | `joinedEmoji`, `flags` |
+| Blocks of one eighth of a cell          | Half and full blocks, so bars and charts have coarser steps                | `eighthBlocks`         |
 | Mouse reports                           | The keyboard                                                               |                        |
 | Bracketed paste                         | Pasted text arrives as typed keys                                          |                        |
 | Clipboard through the terminal (OSC 52) | `pbcopy`, `wl-copy`, `xclip`, `xsel` or PowerShell, only in local sessions |                        |
@@ -85,6 +88,8 @@ Windows Terminal and the classic console window both work, with `cmd.exe`, Power
 The earlier versions translate the keys themselves and drop everything else. Without bracketed paste, a line break in pasted text acts as Enter. They also send the same codes for Shift+F1 and F11, and for Shift+F2 and F12, which arrive as F11 and F12.
 
 - **Colours:** 24-bit colours are used unless `TEXTDESK_COLORS` or `NO_COLOR` says otherwise, because older consoles show them without saying so.
+- **Bars and charts:** the classic console draws them in steps of half a cell, because its usual fonts have no smaller blocks. Windows Terminal draws all of them.
+- **Flags:** shown as their two letters, because the fonts of Windows have no flags.
 - **Clipboard:** Ctrl+V reads it with PowerShell, which takes a moment to start. Ctrl+Shift+V and Shift+Insert paste through the terminal, at once.
 - **Keys that Windows takes:** Alt+F4 closes the whole window and Alt+Space opens its menu. Windows Terminal uses Alt+Enter and F11 for the full screen. Do not give these to commands.
 

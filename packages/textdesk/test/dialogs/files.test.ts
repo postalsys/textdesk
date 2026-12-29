@@ -118,12 +118,15 @@ describe('File dialog', () => {
         const { answer } = await open({});
         await test.type('~\\');
         await test.press('Enter');
-        await until(() => test.shows(path.basename(os.homedir())));
-        assert.ok(test.shows(path.basename(os.homedir())));
+        // The temporary folder is often inside the home folder, so its own name has to go as well
+        const home = path.basename(os.homedir());
+        const isHome = (): boolean => test.shows(home) && !test.shows(path.basename(folder));
+        await until(isHome);
+        assert.ok(isHome());
         await test.type(path.parse(folder).root.slice(0, 2));
         await test.press('Enter');
-        await until(() => test.shows('Windows/') || test.shows('../'));
-        assert.ok(test.shows('../'));
+        await until(() => !test.shows(home));
+        assert.ok(test.shows('../') && !test.shows(home));
         await test.press('Esc');
         assert.equal(await answer, null);
     });

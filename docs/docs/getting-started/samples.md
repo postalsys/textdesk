@@ -14,6 +14,8 @@ npm install
 npm run build
 ```
 
+`npm run pattern` shows the [test pattern](../deployment/terminals.md), to see how your terminal draws them.
+
 ## System monitor
 
 ```bash
