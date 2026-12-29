@@ -11,7 +11,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'p
 const { Terminal } = createRequire(path.join(root, 'package.json'))('@xterm/headless');
 const emulator = new Terminal({ cols: 120, rows: 36, allowProposedApi: true });
 
-const child = spawn('python3', [path.join(root, 'test', 'pty', 'host.py'), '120', '36', path.resolve(program)], {
+// On Windows this needs pywinpty
+const windows = process.platform === 'win32';
+const host = path.join(root, 'test', 'pty', windows ? 'host-windows.py' : 'host.py');
+const child = spawn(windows ? 'python' : 'python3', [host, '120', '36', path.resolve(program)], {
     env: { ...process.env, TERM: 'xterm-256color' },
     stdio: ['pipe', 'pipe', 'pipe']
 });

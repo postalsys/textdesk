@@ -1,18 +1,21 @@
+import os from 'node:os';
 import type { ReadStream, WriteStream } from 'node:tty';
 import type { InputEvent } from '../core/events.js';
 import * as ansi from './ansi.js';
 import { clipboardTools, copyWithTool, pasteWithTool } from './clipboard.js';
 import { InputParser } from './input.js';
-import { isProbeEnd, PROBE, readCapabilities } from './probe.js';
+import { isProbeEnd, PROBE, readCapabilities, takesClipboard } from './probe.js';
 import { DEFAULT_CAPABILITIES, type Capabilities, type Terminal, type TerminalHandlers } from './terminal.js';
 
 export interface NodeTerminalOptions {
     input?: ReadStream;
     output?: WriteStream;
     env?: NodeJS.ProcessEnv;
+    /** The system the program runs on. Only tests have a reason to change it. */
+    platform?: NodeJS.Platform;
     /** Report clicks, drags and the wheel. On by default. */
     mouse?: boolean;
-    /** Use the clipboard programs of the system (pbcopy, wl-copy, xclip) in local sessions. On by default. */
+    /** Use the clipboard programs of the system (pbcopy, wl-copy, xclip, PowerShell) in local sessions. On by default. */
     clipboardTools?: boolean;
     /** How long to wait for the terminal's answers, in milliseconds. */
     probeTimeout?: number;
@@ -20,7 +23,8 @@ export interface NodeTerminalOptions {
 
 /** After this time a lone Esc is the Esc key and not the beginning of a sequence. */
 const ESCAPE_DELAY = 50;
-const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT'] as const;
+// SIGBREAK is Ctrl+Break on Windows, which arrives as a signal in every mode. Other systems never send it
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'SIGBREAK'] as const;
 
 /** The terminal the process runs in. Restores it on exit, on signals and when the program crashes. */
 export class NodeTerminal implements Terminal {
@@ -28,12 +32,17 @@ export class NodeTerminal implements Terminal {
     private input: ReadStream;
     private output: WriteStream;
     private env: NodeJS.ProcessEnv;
+    private windows: boolean;
+    private platform: NodeJS.Platform;
     private options: NodeTerminalOptions;
     private parser = new InputParser();
     private handlers: TerminalHandlers | null = null;
     private escapeTimer: NodeJS.Timeout | null = null;
     private active = false;
     private probeReply: ((reply: string) => void) | null = null;
+    private titleBefore = '';
+    private titled = false;
+    private takesClipboard = false;
     private reported: { cols: number; rows: number } | null = null;
 
     constructor(options: NodeTerminalOptions = {}) {
@@ -41,6 +50,9 @@ export class NodeTerminal implements Terminal {
         this.input = options.input ?? process.stdin;
         this.output = options.output ?? process.stdout;
         this.env = options.env ?? process.env;
+        this.platform = options.platform ?? process.platform;
+        this.windows = this.platform === 'win32';
+        this.parser.shiftedFunctions = this.env.TERM !== 'linux';
     }
 
     get cols(): number {
@@ -83,6 +95,10 @@ export class NodeTerminal implements Terminal {
         for (const signal of SIGNALS) {
             process.on(signal, this.onSignal);
         }
+        if (this.windows) {
+            // Node.js reads the title of the window here. The terminals of Windows can not keep the old one themselves
+            this.titleBefore = process.title;
+        }
         this.input.setRawMode(true);
         this.input.resume();
         this.active = true;
@@ -114,16 +130,18 @@ export class NodeTerminal implements Terminal {
 
     copy(text: string): void {
         this.write(ansi.copyToClipboard(text));
-        if (this.options.clipboardTools !== false) {
-            void copyWithTool(text, clipboardTools(this.env, process.platform));
+        // Starting PowerShell takes its time, so it is only used where the terminal does not take the text
+        if (this.options.clipboardTools !== false && !(this.windows && this.takesClipboard)) {
+            void copyWithTool(text, clipboardTools(this.env, this.platform));
         }
     }
 
     async paste(): Promise<string | null> {
-        return this.options.clipboardTools === false ? null : pasteWithTool(clipboardTools(this.env, process.platform));
+        return this.options.clipboardTools === false ? null : pasteWithTool(clipboardTools(this.env, this.platform));
     }
 
     setTitle(title: string): void {
+        this.titled = true;
         this.write(ansi.setTitle(title));
     }
 
@@ -147,7 +165,8 @@ export class NodeTerminal implements Terminal {
                     ansi.cursorDefault +
                     ansi.leaveAltScreen +
                     ansi.showCursor +
-                    ansi.popTitle
+                    ansi.popTitle +
+                    (this.windows && this.titled ? ansi.setTitle(this.titleBefore) : '')
             );
             this.input.setRawMode(false);
         } catch {
@@ -185,7 +204,8 @@ export class NodeTerminal implements Terminal {
         });
         this.probeReply = null;
         this.parser.expectReplies = false;
-        return readCapabilities(replies, this.env);
+        this.takesClipboard = takesClipboard(replies);
+        return readCapabilities(replies, this.env, this.platform);
     }
 
     private emit(events: readonly InputEvent[]): void {
@@ -240,8 +260,14 @@ export class NodeTerminal implements Terminal {
     private readonly onSignal = (signal: NodeJS.Signals): void => {
         this.restore();
         process.off(signal, this.onSignal);
-        // The default action, which sets the exit status other programs expect
-        if (process.listenerCount(signal) === 0) {
+        if (process.listenerCount(signal) > 0) {
+            return;
+        }
+        if (this.windows) {
+            // Windows has no signals that a process could send to itself, so this is the status a shell would show
+            process.exit(128 + (os.constants.signals[signal] ?? 0));
+        } else {
+            // The default action, which sets the exit status other programs expect
             process.kill(process.pid, signal);
         }
     };

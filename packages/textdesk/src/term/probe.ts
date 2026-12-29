@@ -25,9 +25,11 @@ export const PROBE =
 /** The answer to the last question of the probe. */
 export const isProbeEnd = (reply: string): boolean => /^\x1b\[\?[\d;]*c$/.test(reply);
 
-function environmentDepth(env: NodeJS.ProcessEnv): ColorDepth {
+function environmentDepth(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): ColorDepth {
     const term = env.TERM || '';
-    if (/^(truecolor|24bit)$/i.test(env.COLORTERM || '') || /-(direct|truecolor)$/.test(term)) {
+    // The console of Windows shows 24-bit colours since 2017, but older ones do not answer the question about them,
+    // and nothing in the environment tells
+    if (platform === 'win32' || /^(truecolor|24bit)$/i.test(env.COLORTERM || '') || /-(direct|truecolor)$/.test(term)) {
         return 'truecolor';
     }
     if (/256/.test(term)) {
@@ -45,8 +47,11 @@ function forcedDepth(env: NodeJS.ProcessEnv): ColorDepth | null {
     return env.NO_COLOR ? 'mono' : null;
 }
 
+/** True when the terminal says that programs can put text on the clipboard through it. */
+export const takesClipboard = (replies: readonly string[]): boolean => replies.some(reply => /^\x1b\[\?(\d+;)*52(;\d+)*c$/.test(reply));
+
 /** Works out the capabilities from the answers and, where a terminal did not answer, from the environment. */
-export function readCapabilities(replies: readonly string[], env: NodeJS.ProcessEnv): Capabilities {
+export function readCapabilities(replies: readonly string[], env: NodeJS.ProcessEnv, platform: NodeJS.Platform = 'linux'): Capabilities {
     const text = replies.join('');
     // 1 and 2 mean the terminal knows the mode, 3 that it is always on. 0 and 4 mean it can not be used
     const mode = (number: number): boolean => new RegExp(`\\[\\?${number};[123]\\$y`).test(text);
@@ -56,7 +61,7 @@ export function readCapabilities(replies: readonly string[], env: NodeJS.Process
     // One answer for every measured text, in the same order. Without an answer the usual width is assumed
     const columns = [...text.matchAll(/\[\d+;(\d+)R/g)].map(match => Number(match[1]) - 1);
     const takes = (index: number, width: number): boolean => (columns[index] ?? width) === width;
-    const depth = environmentDepth(env);
+    const depth = environmentDepth(env, platform);
     return {
         colors: forcedDepth(env) ?? (trueColor ? 'truecolor' : depth),
         sync: mode(2026),

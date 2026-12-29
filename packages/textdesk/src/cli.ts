@@ -43,7 +43,8 @@ async function types(targets: string[], check: boolean): Promise<number> {
         try {
             const source = generateTypes(JSON.parse(await fs.readFile(file, 'utf8')));
             const present = await fs.readFile(output, 'utf8').catch(() => null);
-            if (present === source) {
+            // Git may have given the file the line ends of Windows
+            if (present?.replaceAll('\r\n', '\n') === source) {
                 continue;
             }
             if (check) {

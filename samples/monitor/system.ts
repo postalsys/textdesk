@@ -1,15 +1,18 @@
-// Reads the state of the machine, on Linux and macOS.
+// Reads the state of the machine, on Linux, macOS and Windows.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import { promisify } from 'node:util';
+import * as windows from './windows.ts';
 
 const run = promisify(execFile);
+const WINDOWS = process.platform === 'win32';
 
 export interface Process {
     pid: number;
     name: string;
-    cpu: number;
+    /** Percent of one processor core, or null when the system does not tell it. */
+    cpu: number | null;
     memory: number;
 }
 
@@ -48,12 +51,26 @@ export async function memory(): Promise<{ used: number; total: number }> {
     return { used: total - os.freemem(), total };
 }
 
-export async function disk(folder: string): Promise<{ used: number; total: number }> {
-    const stat = await fs.statfs(folder);
-    return { used: (stat.blocks - stat.bfree) * stat.bsize, total: stat.blocks * stat.bsize };
+export interface Disk {
+    name: string;
+    used: number;
+    total: number;
+}
+
+/** The main disk, or on Windows all drives in the machine. */
+export async function disks(): Promise<Disk[]> {
+    if (WINDOWS) {
+        const { drives } = await windows.read();
+        return drives.map(({ name, free, total }) => ({ name: name.replace('\\', ''), used: total - free, total }));
+    }
+    const stat = await fs.statfs('/');
+    return [{ name: '/', used: (stat.blocks - stat.bfree) * stat.bsize, total: stat.blocks * stat.bsize }];
 }
 
 async function networkBytes(): Promise<number> {
+    if (WINDOWS) {
+        return (await windows.read()).network;
+    }
     if (process.platform === 'linux') {
         const lines = (await fs.readFile('/proc/net/dev', 'utf8')).split('\n').slice(2);
         return lines.reduce((sum, line) => {
@@ -85,7 +102,28 @@ export async function networkRate(): Promise<number> {
     return before && now.time > before.time ? Math.max(0, ((now.bytes - before.bytes) * 1000) / (now.time - before.time)) : 0;
 }
 
+let previousTimes = new Map<number, number>();
+let previousReading = 0;
+
+/** Windows only tells the processor time since the start of a process, so the load is the difference to the last call. */
+async function windowsProcesses(): Promise<Process[]> {
+    const { processes: list } = await windows.read();
+    const now = Date.now();
+    const seconds = (now - previousReading) / 1000;
+    const load = (pid: number, time: number): number => {
+        const before = previousTimes.get(pid);
+        return before === undefined ? 0 : Math.max(0, ((time - before) / seconds) * 100);
+    };
+    const result = list.map(item => ({ ...item, cpu: item.cpu === null ? null : load(item.pid, item.cpu) }));
+    previousTimes = new Map(list.flatMap(({ pid, cpu }) => (cpu === null ? [] : [[pid, cpu]])));
+    previousReading = now;
+    return result;
+}
+
 export async function processes(): Promise<Process[]> {
+    if (WINDOWS) {
+        return windowsProcesses();
+    }
     const { stdout } = await run('ps', ['-axo', 'pid=,pcpu=,rss=,comm='], { maxBuffer: 16 * 1024 * 1024 });
     return stdout
         .split('\n')
@@ -99,3 +137,6 @@ export async function processes(): Promise<Process[]> {
             name: name!.startsWith('/') ? name!.split('/').at(-1)! : name!
         }));
 }
+
+/** Called when the program ends. */
+export const stopReading = (): void => windows.stop();

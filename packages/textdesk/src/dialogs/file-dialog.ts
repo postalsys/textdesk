@@ -34,6 +34,12 @@ interface Entry {
 }
 
 const PATTERN = /[*?]/;
+const WINDOWS = process.platform === 'win32';
+
+/** Stands for the list of drives, which is above the top folder of each drive on Windows. */
+const DRIVES = '';
+/** How long to wait for drives. One on a server that does not answer can take much longer. */
+const DRIVE_TIMEOUT = 2000;
 
 /** Turns `*.ts;*.js` into a test for names. */
 export function patternTest(pattern: string): (name: string) => boolean {
@@ -86,6 +92,31 @@ async function readFolder(folder: string, hidden: boolean): Promise<Entry[]> {
     return entries.filter(entry => entry !== null);
 }
 
+/** The folder above, or null at the top. */
+function folderAbove(folder: string): string | null {
+    if (folder === DRIVES) {
+        return null;
+    }
+    const above = path.dirname(folder);
+    return above !== folder ? above : WINDOWS ? DRIVES : null;
+}
+
+/** Windows has no list of drives that Node.js could read, so every letter is tried. */
+async function readDrives(): Promise<Entry[]> {
+    const found = new Map<string, Entry>();
+    const tries = Array.from({ length: 26 }, async (_, i) => {
+        const name = `${String.fromCharCode(65 + i)}:\\`;
+        const stat = await fs.stat(name).catch(() => null);
+        if (stat) {
+            found.set(name, { name, folder: true, size: 0, changed: stat.mtime });
+        }
+    });
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([Promise.all(tries), new Promise(resolve => (timer = setTimeout(resolve, DRIVE_TIMEOUT)))]);
+    clearTimeout(timer);
+    return [...found.values()];
+}
+
 class FileDialog extends Dialog {
     path: string | null = null;
     private readonly mode: 'open' | 'save' | 'folder';
@@ -113,7 +144,8 @@ class FileDialog extends Dialog {
                 {
                     title: strings.columnName,
                     key: 'name',
-                    format: (_, row) => (row.folder ? `${row.name}/` : row.name),
+                    // The name of a drive has its slash already
+                    format: (_, row) => (row.folder && this.folder !== DRIVES ? `${row.name}/` : row.name),
                     tone: (_, row) => (row.folder ? 'strong' : null)
                 },
                 { title: strings.columnSize, key: 'size', align: 'right', width: 8, format: (_, row) => (row.folder ? '' : fileSize(row.size)) },
@@ -154,7 +186,7 @@ class FileDialog extends Dialog {
     private async go(folder: string): Promise<void> {
         let entries: Entry[];
         try {
-            entries = await readFolder(folder, this.hidden);
+            entries = folder === DRIVES ? await readDrives() : await readFolder(folder, this.hidden);
         } catch {
             if (this.app) {
                 await messageBox(this.app, format(strings.cannotRead, { name: folder }), { title: strings.error });
@@ -164,23 +196,38 @@ class FileDialog extends Dialog {
         const matches = patternTest(this.pattern);
         const shown = entries.filter(entry => entry.folder || (this.mode !== 'folder' && matches(entry.name)));
         const byName = (a: Entry, b: Entry): number => Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name);
-        const up = path.dirname(folder) === folder ? [] : [{ name: '..', folder: true, size: 0, changed: new Date() }];
+        const up = folderAbove(folder) === null ? [] : [{ name: '..', folder: true, size: 0, changed: new Date() }];
         this.folder = folder;
         this.names = new Set(entries.map(entry => entry.name));
         this.table.filter = '';
         this.table.rows = [...up, ...shown.sort(byName)];
-        this.location.text = this.pattern && this.mode !== 'folder' ? path.join(folder, this.pattern) : folder;
+        this.location.text = folder === DRIVES ? strings.drives : this.pattern && this.mode !== 'folder' ? path.join(folder, this.pattern) : folder;
     }
 
     private resolve(text: string): string {
         const name = text.trim();
-        return path.resolve(this.folder, name === '~' || name.startsWith('~/') ? path.join(os.homedir(), name.slice(1)) : name);
+        if (WINDOWS && /^[a-z]:$/i.test(name)) {
+            // Without the slash, it would be the current folder of that drive
+            return `${name}\\`;
+        }
+        const home = name === '~' || name.startsWith('~/') || (WINDOWS && name.startsWith('~\\'));
+        return path.resolve(this.folder, home ? path.join(os.homedir(), name.slice(1)) : name);
+    }
+
+    /** The full path of a row in the table. */
+    private pathOf(entry: Entry): string {
+        return entry.name === '..' ? (folderAbove(this.folder) ?? this.folder) : path.join(this.folder, entry.name);
     }
 
     override async accept(): Promise<void> {
         if (this.mode === 'folder') {
             const row = this.table.selected;
-            this.path = row && row.name !== '..' && this.table.focused ? path.join(this.folder, row.name) : this.folder;
+            const target = row && row.name !== '..' && this.table.focused ? this.pathOf(row) : this.folder;
+            if (target === DRIVES) {
+                // The list of drives is not a folder itself
+                return;
+            }
+            this.path = target;
             this.close(cm.ok);
             return;
         }
@@ -190,7 +237,10 @@ class FileDialog extends Dialog {
             await this.go(this.folder);
             return;
         }
-        if (name) {
+        if (name && this.folder === DRIVES && !/^([a-z]:|[~\\/])/i.test(name)) {
+            // A name alone says nothing about the drive
+            await messageBox(this.app!, format(strings.fileNotFound, { name }), { title: strings.error });
+        } else if (name) {
             await this.choose(this.resolve(name));
         }
     }
@@ -218,7 +268,7 @@ class FileDialog extends Dialog {
     override onDialogCommand(command: Command, data?: unknown): boolean {
         if (command === 'openEntry') {
             const entry = data as Entry;
-            this.app?.guard(() => (entry.folder ? this.go(path.join(this.folder, entry.name)) : this.choose(path.join(this.folder, entry.name))));
+            this.app?.guard(() => (entry.folder ? this.go(this.pathOf(entry)) : this.choose(this.pathOf(entry))));
             return true;
         }
         if (command === 'newFolder') {
@@ -229,6 +279,9 @@ class FileDialog extends Dialog {
     }
 
     private async makeFolder(): Promise<void> {
+        if (this.folder === DRIVES) {
+            return;
+        }
         const app = this.app!;
         const validate = (value: string): string | null => (this.names.has(value) ? format(strings.replaceFile, { name: value }) : null);
         const name = await inputBox(app, strings.newFolderName, { required: true, validate });

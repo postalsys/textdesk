@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ScreenBuffer } from '../../src/screen/buffer.js';
 import { Renderer } from '../../src/screen/renderer.js';
-import { isProbeEnd, readCapabilities } from '../../src/term/probe.js';
+import { isProbeEnd, readCapabilities, takesClipboard } from '../../src/term/probe.js';
 
 const MODERN = [
     '\x1bP>|rex 1.0.1\x1b\\',
@@ -40,6 +40,21 @@ describe('readCapabilities', () => {
         assert.equal(colors({ TERM: 'xterm-256color', COLORTERM: 'truecolor', NO_COLOR: '1' }), 'mono');
         assert.equal(colors({ TERM: 'xterm', NO_COLOR: '1', TEXTDESK_COLORS: '256' }), '256');
         assert.equal(readCapabilities([], {}).joinedEmoji, true);
+    });
+
+    it('expects 24-bit colours on Windows, where nothing tells', () => {
+        const colors = (env: NodeJS.ProcessEnv): string => readCapabilities([], env, 'win32').colors;
+        assert.equal(colors({}), 'truecolor');
+        assert.equal(colors({ TERM: 'xterm-256color' }), 'truecolor');
+        assert.equal(colors({ NO_COLOR: '1' }), 'mono');
+        assert.equal(colors({ TEXTDESK_COLORS: '16' }), '16');
+    });
+
+    it('reads whether the terminal takes text for the clipboard', () => {
+        assert.equal(takesClipboard(['\x1b[?0u', '\x1b[?61;4;6;7;14;21;22;23;24;28;32;42;52c']), true);
+        assert.equal(takesClipboard(['\x1b[?62;52;22c']), true);
+        assert.equal(takesClipboard(['\x1b[?62;152;22c', '\x1b[1;52R']), false);
+        assert.equal(takesClipboard([]), false);
     });
 
     it('notices terminals with other character widths', () => {

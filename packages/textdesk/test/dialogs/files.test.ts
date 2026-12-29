@@ -97,6 +97,37 @@ describe('File dialog', () => {
         assert.equal(await answer, path.join(folder, 'made'));
     });
 
+    it('lists the drives above the top folder on Windows', { skip: process.platform !== 'win32' }, async () => {
+        const root = path.parse(folder).root;
+        const answer = fileDialog(test.app, { folder: root, mode: 'folder' });
+        await test.settle();
+        await until(() => test.shows('../'));
+        await test.press('Home', 'Enter');
+        await until(() => test.shows('Drives'));
+        assert.ok(test.shows('Drives') && test.shows(root) && !test.shows('../'));
+        await test.press('Alt+S');
+        assert.ok(test.shows('Drives'), 'the list itself can not be chosen');
+        await test.clickText(root, { clicks: 2 });
+        await until(() => test.shows('../'));
+        assert.ok(!test.shows('Drives'));
+        await test.press('Esc');
+        assert.equal(await answer, null);
+    });
+
+    it('understands ~ and drive letters on Windows', { skip: process.platform !== 'win32' }, async () => {
+        const { answer } = await open({});
+        await test.type('~\\');
+        await test.press('Enter');
+        await until(() => test.shows(path.basename(os.homedir())));
+        assert.ok(test.shows(path.basename(os.homedir())));
+        await test.type(path.parse(folder).root.slice(0, 2));
+        await test.press('Enter');
+        await until(() => test.shows('Windows/') || test.shows('../'));
+        assert.ok(test.shows('../'));
+        await test.press('Esc');
+        assert.equal(await answer, null);
+    });
+
     it('understands patterns and sizes', () => {
         const match = patternTest('*.ts; a?.js');
         assert.deepEqual(['x.ts', 'ab.js', 'abc.js', 'x.tsx', 'xXts'].map(match), [true, true, false, false, false]);
