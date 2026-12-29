@@ -1,9 +1,11 @@
 // System monitor: live charts, a sorted table, zooming and a confirmed action.
 // Run: node samples/monitor/main.ts
 import { Application, cm, Columns, confirmBox, fileSize, Gauge, Grid, key, MenuBar, messageBox, StatusLine, Table, type GaugeItem } from 'textdesk';
-import { cpuLoad, disk, memory, networkRate, processes, type Process } from './system.ts';
+import { cpuLoad, disks, memory, networkRate, processes, stopReading, type Process } from './system.ts';
 
 const HISTORY = 120;
+// Memory and the disks. A Windows machine often has several
+const SPACE_HEIGHT = process.platform === 'win32' ? 6 : 4;
 const percent = (value: number): string => `${value.toFixed(1)}%`;
 const usage = (label: string, { used, total }: { used: number; total: number }): GaugeItem => ({
     label,
@@ -26,7 +28,8 @@ class Monitor extends Application {
                 key: 'cpu',
                 align: 'right',
                 priority: 3,
-                format: value => percent(value as number),
+                // Windows tells the load of a protected process only to administrators
+                format: value => (value === null ? '-' : percent(value as number)),
                 tone: value => ((value as number) > 80 ? 'problem' : (value as number) > 30 ? 'warning' : null)
             },
             { title: 'Memory', key: 'memory', align: 'right', priority: 2, format: value => fileSize(value as number) }
@@ -39,8 +42,8 @@ class Monitor extends Application {
     override main = new Grid({
         panels: { processes: this.processes, cpu: this.cpu, space: this.space, network: this.network },
         layouts: [
-            { minWidth: 80, columns: ['2fr', '3fr'], rows: ['cpu processes', 'space processes', 'network processes'], heights: ['2fr', 4, '3fr'] },
-            { rows: ['cpu', 'space', 'processes'], heights: ['1fr', 4, '2fr'] }
+            { minWidth: 80, columns: ['2fr', '3fr'], rows: ['cpu processes', 'space processes', 'network processes'], heights: ['2fr', SPACE_HEIGHT, '3fr'] },
+            { rows: ['cpu', 'space', 'processes'], heights: ['1fr', SPACE_HEIGHT, '2fr'] }
         ]
     });
 
@@ -55,7 +58,7 @@ class Monitor extends Application {
                 .line()
                 .item('Colour ~t~heme...', cm.theme)
         )
-        .sub('~P~rocess', menu => menu.item('~S~top...', 'stop', key.F8, { help: 'Asks the highlighted process to end' }))
+        .sub('~P~rocess', menu => menu.item('~S~top...', 'stop', key.F8, { help: 'Ends the highlighted process after a question' }))
         .sub('~H~elp', menu => menu.item('~K~eys', cm.help, key.F1));
 
     override status = new StatusLine()
@@ -80,16 +83,18 @@ class Monitor extends Application {
     }
 
     async refresh(): Promise<void> {
-        const [ram, root, rate, list] = await Promise.all([memory(), disk('/'), networkRate(), processes()]);
+        const [ram, drives, rate, list] = await Promise.all([memory(), disks(), networkRate(), processes()]);
         this.cpu.data = cpuLoad().map((load, i) => ({ label: `Core ${i + 1}`, value: load * 100 }));
-        this.space.data = [usage('Memory', ram), usage('Disk /', root)];
+        this.space.data = [usage('Memory', ram), ...drives.map(drive => usage(`Disk ${drive.name}`, drive))];
         this.network.data = [...this.network.data, rate].slice(-HISTORY);
         this.processes.rows = list;
     }
 
     async stopProcess(): Promise<void> {
         const target = this.processes.selected;
-        if (!target || !(await confirmBox(this, `Stop ${target.name} with the process ID ${target.pid}?`))) {
+        // Windows has no way to ask a process to end
+        const warning = process.platform === 'win32' ? '\nIt ends at once, without saving its work.' : '';
+        if (!target || !(await confirmBox(this, `Stop ${target.name} with the process ID ${target.pid}?${warning}`))) {
             return;
         }
         try {
@@ -101,7 +106,10 @@ class Monitor extends Application {
 }
 
 // No top-level await, so that the sample can also be built into a single binary
-new Monitor({ title: 'System monitor' }).run().catch((error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
-});
+new Monitor({ title: 'System monitor' })
+    .run()
+    .catch((error: unknown) => {
+        console.error(error);
+        process.exitCode = 1;
+    })
+    .finally(stopReading);

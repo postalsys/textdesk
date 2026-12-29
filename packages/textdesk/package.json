@@ -30,7 +30,7 @@
         "typecheck": "tsc -p tsconfig.json",
         "test": "node --import tsx --test --test-timeout=30000 \"test/**/*.test.ts\"",
         "test:coverage": "c8 node --import tsx --test --test-timeout=30000 \"test/**/*.test.ts\"",
-        "test:cjs": "NODE_OPTIONS=--no-experimental-require-module node test/package/cjs-smoke.cjs",
+        "test:cjs": "node --no-experimental-require-module test/package/cjs-smoke.cjs",
         "prepack": "node ../../scripts/build.js && cp ../../LICENSE ."
     },
     "keywords": [

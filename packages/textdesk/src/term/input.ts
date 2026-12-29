@@ -24,6 +24,25 @@ const TILDE_KEYS: Record<number, string> = {
     24: 'F12'
 };
 
+// What rxvt and the Windows console of older Node.js versions send for F3 to F10 with Shift
+const SHIFTED_FUNCTIONS: Record<number, string> = {
+    25: 'F3',
+    26: 'F4',
+    28: 'F5',
+    29: 'F6',
+    31: 'F7',
+    32: 'F8',
+    33: 'F9',
+    34: 'F10'
+};
+
+// They tell the modifiers of a numbered key by the last character
+const RXVT_ENDINGS: Record<string, Modifiers> = {
+    $: { ctrl: false, alt: false, shift: true },
+    '^': { ctrl: true, alt: false, shift: false },
+    '@': { ctrl: true, alt: false, shift: true }
+};
+
 const LETTER_KEYS: Record<string, string> = {
     A: 'Up',
     B: 'Down',
@@ -117,6 +136,9 @@ export class InputParser {
 
     /** While the framework asks the terminal questions, a cursor report is an answer and not a modified F3. */
     expectReplies = false;
+
+    /** Codes 25 to 34 are F3 to F10 with Shift. The Linux console uses the same numbers for other keys. */
+    shiftedFunctions = true;
 
     constructor(now: () => number = Date.now) {
         this.now = now;
@@ -229,6 +251,7 @@ export class InputParser {
         }
         if (rest[1] === '[' || rest[1] === 'O') {
             const inner = new InputParser(this.now);
+            inner.shiftedFunctions = this.shiftedFunctions;
             const parsed = inner.feed(rest);
             const first = parsed[0];
             if (first?.type === 'key' && !first.alt) {
@@ -279,6 +302,15 @@ export class InputParser {
     private csi(events: InputEvent[], final: boolean): number {
         if (this.buffer.startsWith('\x1b[[')) {
             return this.linuxKey(events, final);
+        }
+        // Elsewhere a dollar sign is never the last character, so this form comes before the general one
+        const shifted = /^\x1b\[(\d{1,2})\$/.exec(this.buffer);
+        if (shifted) {
+            const event = this.numberedKey(Number(shifted[1]), RXVT_ENDINGS.$);
+            if (event) {
+                events.push(event);
+            }
+            return shifted[0].length;
         }
 
         const match = /^\x1b\[([0-?]*)([ -/]*)([@-~])/.exec(this.buffer);
@@ -333,6 +365,9 @@ export class InputParser {
                 return this.kittyKey(groups);
             case 't':
                 return first === 48 ? { type: 'resize', rows: groups[1]?.[0] || 0, cols: groups[2]?.[0] || 0 } : { type: 'reply', data: sequence };
+            case '^':
+            case '@':
+                return this.numberedKey(first, RXVT_ENDINGS[last]);
             case '~':
                 return this.tildeKey(first, groups, modifiers);
             default:
@@ -351,8 +386,16 @@ export class InputParser {
             // xterm's modifyOtherKeys form: CSI 27 ; modifiers ; code ~
             return this.codeKey(groups[2]?.[0] || 0, modifiers);
         }
-        const name = TILDE_KEYS[first];
-        return name && groups[1]?.[1] !== 3 ? keyEvent(name, '', modifiers) : null;
+        return groups[1]?.[1] !== 3 ? this.numberedKey(first, modifiers) : null;
+    }
+
+    private numberedKey(number: number, modifiers: Modifiers): KeyEvent | null {
+        const shifted = this.shiftedFunctions ? SHIFTED_FUNCTIONS[number] : undefined;
+        if (shifted) {
+            return keyEvent(shifted, '', { ...modifiers, shift: true });
+        }
+        const name = TILDE_KEYS[number];
+        return name ? keyEvent(name, '', modifiers) : null;
     }
 
     private codeKey(code: number, modifiers: Modifiers): InputEvent | null {

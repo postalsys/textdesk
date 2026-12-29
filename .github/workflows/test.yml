@@ -22,6 +22,11 @@ jobs:
                     # The arm64 Macs of GitHub are often all taken, and it drops a job after 15 minutes. No secrets are used here
                     - os: blacksmith-6vcpu-macos-26
                       node: 24.x
+                    - os: windows-2025
+                      node: 24.x
+                    # The last version that does not pass on the mouse on Windows and encodes the keys itself
+                    - os: windows-2025
+                      node: 22.16.0
         runs-on: ${{ matrix.os }}
         timeout-minutes: 15
         steps:
@@ -33,6 +38,9 @@ jobs:
               with:
                   node-version: ${{ matrix.node }}
                   cache: npm
+            # Python has no pseudo-terminal of its own on Windows
+            - run: python -m pip install --quiet --disable-pip-version-check pywinpty==3.0.2
+              if: runner.os == 'Windows'
             - run: npm ci
             - run: npm run lint
             - run: npm run format:check
@@ -47,7 +55,16 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                os: [ubuntu-latest, blacksmith-6vcpu-macos-26]
+                include:
+                    - os: ubuntu-latest
+                      file: monitor
+                      disk: Disk /
+                    - os: blacksmith-6vcpu-macos-26
+                      file: monitor
+                      disk: Disk /
+                    - os: windows-2025
+                      file: monitor.exe
+                      disk: 'Disk C:'
         runs-on: ${{ matrix.os }}
         timeout-minutes: 10
         steps:
@@ -58,7 +75,10 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
+            - run: python -m pip install --quiet --disable-pip-version-check pywinpty==3.0.2
+              if: runner.os == 'Windows'
             - run: npm ci
             - run: npm run build
-            - run: node scripts/build-binary.js samples/monitor/main.ts out/monitor
-            - run: node scripts/check-binary.js out/monitor Processes
+            - run: node scripts/build-binary.js samples/monitor/main.ts out/${{ matrix.file }}
+            # Shown once the monitor has read the machine: a disk, and the load of a process, which takes two readings on Windows
+            - run: node scripts/check-binary.js out/${{ matrix.file }} "${{ matrix.disk }}" '[1-9]\d*\.\d%|0\.[1-9]%'

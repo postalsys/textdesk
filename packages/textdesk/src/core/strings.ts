@@ -49,6 +49,7 @@ export const strings = {
     newFolderName: 'Name of the new folder',
     replaceFile: '{name} already exists. Replace it?',
     fileNotFound: '{name} does not exist',
+    drives: 'Drives',
     cannotRead: 'Cannot read {name}',
     theme: 'Colour Theme',
     themeBorland: 'Borland blue',

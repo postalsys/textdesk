@@ -19,7 +19,7 @@ A text user interface framework for dashboards and control panels, in the style 
 npm install textdesk
 ```
 
-Node.js 22 or newer, on Linux, macOS or WSL. Both `import` and `require` work.
+Node.js 22 or newer, on Linux, macOS or Windows. Both `import` and `require` work.
 
 ## A first dashboard
 
@@ -70,6 +70,8 @@ node samples/monitor/main.ts
 node samples/logs/main.ts /var/log/syslog
 node samples/gallery/main.ts
 ```
+
+`npm run pattern` shows the test pattern.
 
 ## License
 

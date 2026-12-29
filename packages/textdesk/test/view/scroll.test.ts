@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { Application, Grid, List, LogView, TextView, Window, cm } from '../../src/index.js';
 import { scrollBarTarget } from '../../src/view/scroll.js';
 import { startApp, TestTerminal } from '../../src/testing/index.js';
-import { clipboardTools } from '../../src/term/clipboard.js';
+import { clipboardTools, copyWithTool, pasteWithTool } from '../../src/term/clipboard.js';
 
 const items = Array.from({ length: 100 }, (_, i) => `item ${i}`);
 
@@ -73,5 +73,19 @@ describe('Clipboard programs', () => {
         assert.deepEqual(names({ SSH_TTY: '/dev/pts/1' }, 'darwin'), []);
         assert.deepEqual(names({ WAYLAND_DISPLAY: 'wayland-0', DISPLAY: ':0' }, 'linux'), ['wl-copy', 'xclip', 'xsel']);
         assert.deepEqual(names({}, 'linux'), []);
+        assert.deepEqual(names({ SSH_CONNECTION: '10.0.0.1' }, 'win32'), []);
+    });
+
+    it('are started by their full path on Windows, which looks in the current folder first', () => {
+        const [tool] = clipboardTools({ SystemRoot: 'D:\\Win' }, 'win32');
+        assert.equal(tool!.copy[0], 'D:\\Win\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+        assert.equal(tool!.paste[0], tool!.copy[0]);
+    });
+
+    it('keep any text on Windows', { skip: process.platform !== 'win32' }, async () => {
+        const tools = clipboardTools(process.env, 'win32');
+        const text = 'õäöü €\r\n"quoted" $env:PATH 漢字 😀';
+        assert.equal(await copyWithTool(text, tools), true);
+        assert.equal(await pasteWithTool(tools), text);
     });
 });

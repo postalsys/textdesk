@@ -21,10 +21,15 @@ export interface RendererOptions {
     narrowSymbols?: boolean;
     /** The terminal has no flags of two cells, so their letters are drawn. */
     flagLetters?: boolean;
+    /** The terminal has no blocks of eighths, so half and full ones are drawn. */
+    halfBlocks?: boolean;
 }
 
 // Unchanged cells shorter than this are cheaper to write again than to jump over
 const MAX_GAP = 4;
+
+/** Blocks of one to seven eighths, up and across, as halves. Even the smallest stays visible, as it is in charts. */
+const HALVES = new Map([...'▁▄▂▄▃▄▅▄▆█▇█▏▌▎▌▍▌▋▌▊█▉█'.matchAll(/(.)(.)/g)].map(([, eighths, half]) => [eighths, half]));
 
 const FLAG = /^\p{Regional_Indicator}{2}$/u;
 
@@ -121,7 +126,7 @@ export class Renderer {
                     // second one would keep its old content, so both get their background first
                     parts.push('  ', moveTo(x, y));
                 }
-                parts.push(wide ? this.simplify(char) : char);
+                parts.push(wide ? this.simplify(char) : (this.options.halfBlocks && HALVES.get(char)) || char);
                 at = this.columnAfter(char, x, width, wide);
             }
         }

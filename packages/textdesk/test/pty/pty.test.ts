@@ -2,16 +2,25 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import graphemes from '@xterm/addon-unicode-graphemes';
 import xterm from '@xterm/headless';
+import { UnicodeGraphemesAddon } from '../graphemes-addon.js';
 
 const file = (name: string): string => fileURLToPath(new URL(name, import.meta.url));
-const python = spawnSync('python3', ['--version']).status === 0;
+const WINDOWS = process.platform === 'win32';
+const PYTHON = WINDOWS ? 'python' : 'python3';
+const missing = spawnSync(PYTHON, ['-c', WINDOWS ? 'import winpty' : '']).status === 0 ? false : WINDOWS ? 'needs Python with pywinpty' : 'needs python3';
+// Node.js 22.17 and 24.2 were the first to pass on the mouse on Windows
+const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
+const MOUSE = !WINDOWS || major > 24 || (major === 24 && minor >= 2) || (major === 22 && minor >= 17);
+/** The same versions were the first to leave the console exactly as it was, see host-windows.py. */
+const RESTORED = MOUSE || 'plain';
+/** The terminal of Windows says nothing about itself. */
+const TERM = WINDOWS ? { TERM: '', COLORTERM: '' } : { TERM: 'xterm-256color', COLORTERM: '' };
 
 interface Ending {
     exit: number;
     signal: number;
-    restored: boolean;
+    restored: boolean | 'plain';
 }
 
 /** A program in a pseudo-terminal, with a real emulator as its screen: the emulator answers the questions of the program. */
@@ -24,10 +33,10 @@ class Session {
     constructor(mode: string, options: { cols?: number; rows?: number; mute?: boolean; env?: NodeJS.ProcessEnv } = {}) {
         const { cols = 90, rows = 26 } = options;
         this.emulator = new xterm.Terminal({ cols, rows, allowProposedApi: true });
-        this.emulator.loadAddon(new graphemes.UnicodeGraphemesAddon());
-        const args = [file('host.py'), String(cols), String(rows), process.execPath, '--import', 'tsx', file('app.ts'), mode];
-        const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: '', NO_COLOR: '', NODE_OPTIONS: '', ...options.env };
-        this.child = spawn('python3', args, { env, stdio: ['pipe', 'pipe', 'pipe'] });
+        this.emulator.loadAddon(new UnicodeGraphemesAddon());
+        const args = [file(WINDOWS ? 'host-windows.py' : 'host.py'), String(cols), String(rows), process.execPath, '--import', 'tsx', file('app.ts'), mode];
+        const env = { ...process.env, ...TERM, NO_COLOR: '', NODE_OPTIONS: '', ...options.env };
+        this.child = spawn(PYTHON, args, { env, stdio: ['pipe', 'pipe', 'pipe'] });
         this.child.stdout!.on('data', (data: Buffer) => {
             this.output += data.toString('latin1');
             this.emulator.write(data);
@@ -70,12 +79,19 @@ class Session {
         }
     }
 
+    async waitForNo(text: string): Promise<void> {
+        for (const end = Date.now() + 15000; this.screen().includes(text);) {
+            assert.ok(Date.now() < end, `Still shown: ${text}\n${this.screen()}`);
+            await new Promise(resolve => setTimeout(resolve, 20));
+        }
+    }
+
     kill(): void {
         this.child.kill();
     }
 }
 
-describe('In a real pseudo-terminal', { skip: python ? false : 'needs python3', concurrency: 4 }, () => {
+describe('In a real pseudo-terminal', { skip: missing, concurrency: 4 }, () => {
     const sessions: Session[] = [];
     const open = (...args: ConstructorParameters<typeof Session>): Session => {
         const session = new Session(...args);
@@ -105,15 +121,16 @@ describe('In a real pseudo-terminal', { skip: python ? false : 'needs python3', 
         session.type('m');
         await session.waitFor('Hello from a real terminal');
         session.type('\r');
+        await session.waitForNo('Hello from a real terminal');
         // A click on the folded or full menu bar
-        session.type('\x1b[<0;5;1M\x1b[<0;5;1m');
+        session.type(MOUSE ? '\x1b[<0;5;1M\x1b[<0;5;1m' : '\x1bf');
         await session.waitFor('Exit');
         session.type('\x1b');
         await new Promise(resolve => setTimeout(resolve, 150));
         session.resize(50, 18);
         await session.waitFor(/╚═{48}╝/);
         session.type('\x1bx');
-        assert.deepEqual(await session.ended, { exit: 0, signal: 0, restored: true });
+        assert.deepEqual(await session.ended, { exit: 0, signal: 0, restored: RESTORED });
         assert.match(session.screen(), /ended undefined/);
         assertClean(session);
     });
@@ -125,7 +142,7 @@ describe('In a real pseudo-terminal', { skip: python ? false : 'needs python3', 
     ] as const) {
         it(`restores the terminal when the program ends by "${mode}", and the message can be read`, async () => {
             const session = open(mode);
-            assert.deepEqual(await session.ended, { exit, signal: 0, restored: true });
+            assert.deepEqual(await session.ended, { exit, signal: 0, restored: RESTORED });
             assertClean(session);
             assert.ok(session.screen().includes(message));
         });
@@ -136,27 +153,35 @@ describe('In a real pseudo-terminal', { skip: python ? false : 'needs python3', 
         ['SIGHUP', 1],
         ['SIGINT', 2]
     ] as const) {
-        it(`restores the terminal on ${signal} and dies of it`, async () => {
+        it(`restores the terminal on ${signal} and dies of it`, { skip: WINDOWS && 'Windows has no signals' }, async () => {
             const session = open('');
             await session.waitFor('connected');
             session.send({ signal });
-            assert.deepEqual(await session.ended, { exit: 0, signal: number, restored: true });
+            assert.deepEqual(await session.ended, { exit: 0, signal: number, restored: RESTORED });
             assertClean(session);
         });
     }
+
+    it('restores the terminal on Ctrl+Break', { skip: !WINDOWS && 'only on Windows' }, async () => {
+        const session = open('');
+        await session.waitFor('connected');
+        session.send({ signal: 'SIGBREAK' });
+        assert.deepEqual(await session.ended, { exit: 128 + 21, signal: 0, restored: RESTORED });
+        assertClean(session);
+    });
 
     it('ends quietly when the window is closed', async () => {
         const session = open('');
         await session.waitFor('connected');
         session.send({ hangup: true });
         const { exit, signal } = await session.ended;
-        assert.ok((exit === 0 && signal === 0) || signal === 1, `${exit} ${signal}`);
+        assert.ok(WINDOWS ? exit === 0 || exit === 128 + 1 : (exit === 0 && signal === 0) || signal === 1, `${exit} ${signal}`);
     });
 
     it('starts in a terminal that answers nothing, with the colours the environment promises', async () => {
         const session = open('', { mute: true });
         await session.waitFor('connected');
-        assert.match(session.output, /38;5;\d+;48;5;19m/);
+        assert.match(session.output, WINDOWS ? /38;2;\d+;\d+;\d+;48;2;0;0;170m/ : /38;5;\d+;48;5;19m/);
         session.type('\x1bx');
         assert.equal((await session.ended).exit, 0);
     });

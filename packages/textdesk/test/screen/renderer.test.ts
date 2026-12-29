@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import xterm from '@xterm/headless';
-import graphemes from '@xterm/addon-unicode-graphemes';
 import { ScreenBuffer } from '../../src/screen/buffer.js';
 import { Renderer } from '../../src/screen/renderer.js';
 import { nearest256, parseHex, styleTable, VGA } from '../../src/term/colors.js';
+import { UnicodeGraphemesAddon } from '../graphemes-addon.js';
 
 const WIDTH = 40;
 const HEIGHT = 12;
 
 function emulator(): InstanceType<typeof xterm.Terminal> {
     const terminal = new xterm.Terminal({ cols: WIDTH, rows: HEIGHT, allowProposedApi: true });
-    terminal.loadAddon(new graphemes.UnicodeGraphemesAddon());
+    terminal.loadAddon(new UnicodeGraphemesAddon());
     return terminal;
 }
 
@@ -74,6 +74,14 @@ describe('Renderer', () => {
         const buffer = new ScreenBuffer(4, 1);
         buffer.write(1, 0, '❤️', 0x1f);
         assert.ok(renderer.render(buffer, null).includes('  \x1b[1;2H❤️'));
+    });
+
+    it('draws halves where the terminal has no blocks of eighths', () => {
+        const buffer = new ScreenBuffer(16, 1);
+        buffer.write(0, 0, '▁▂▃▄▅▆▇█▏▎▍▌▋▊▉█', 0x1f);
+        const draw = (halfBlocks: boolean): string => new Renderer({ depth: '16', sync: false, halfBlocks }).render(buffer, null);
+        assert.ok(draw(true).includes('▄▄▄▄▄███▌▌▌▌▌███'));
+        assert.ok(draw(false).includes('▁▂▃▄▅▆▇█▏▎▍▌▋▊▉█'));
     });
 
     it('sends only what changed', () => {

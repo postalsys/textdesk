@@ -179,6 +179,7 @@ export class Application {
             splitEmoji: !capabilities.joinedEmoji,
             narrowSymbols: !capabilities.wideSymbols,
             flagLetters: !capabilities.flags,
+            halfBlocks: !capabilities.eighthBlocks,
             colors: this.#palette.colors
         });
         if (this.title) {

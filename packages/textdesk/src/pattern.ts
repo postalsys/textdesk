@@ -119,6 +119,7 @@ class Facts extends View {
             ['Kitty keys', yes(capabilities.kittyKeyboard)],
             ['Size reports', yes(capabilities.resizeReports)],
             ['Narrow frames', yes(capabilities.narrowFrames)],
+            ['Eighth blocks', yes(capabilities.eighthBlocks)],
             ['Joined emoji', yes(capabilities.joinedEmoji)],
             ['Wide symbols', yes(capabilities.wideSymbols)],
             ['Flags', yes(capabilities.flags)]

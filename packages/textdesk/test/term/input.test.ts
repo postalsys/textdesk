@@ -98,6 +98,18 @@ describe('InputParser mouse, paste and reports', () => {
         }
     });
 
+    it('reads function keys as rxvt and older Node.js versions on Windows send them', () => {
+        const parser = new InputParser();
+        const read = (codes: string[]): string[] => codes.flatMap(code => names([...parser.feed(`\x1b[${code}`), ...parser.flush()]));
+        assert.deepEqual(read(['14^', '15^', '29~', '34~', '21^']), ['Ctrl+F4', 'Ctrl+F5', 'Shift+F6', 'Shift+F10', 'Ctrl+F10']);
+        assert.deepEqual(read(['28^', '23$', '24@', '23^']), ['Ctrl+Shift+F5', 'Shift+F11', 'Ctrl+Shift+F12', 'Ctrl+F11']);
+        assert.deepEqual(names([...parser.feed('\x1b\x1b[29~\x1b\x1b[14^')]), ['Alt+Shift+F6', 'Ctrl+Alt+F4']);
+        parser.shiftedFunctions = false;
+        assert.deepEqual(read(['29~', '20~']), ['F9']);
+        // The start of an answer is not a key
+        assert.deepEqual(names(parser.feed('\x1b[?2026;2$y')), ['reply']);
+    });
+
     it('reads size reports and answers', () => {
         const parser = new InputParser();
         assert.deepEqual(parser.feed('\x1b[48;48;217;768;1736t'), [{ type: 'resize', rows: 48, cols: 217 }]);
