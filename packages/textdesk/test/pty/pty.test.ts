@@ -12,13 +12,15 @@ const missing = spawnSync(PYTHON, ['-c', WINDOWS ? 'import winpty' : '']).status
 // Node.js 22.17 and 24.2 were the first to pass on the mouse on Windows
 const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
 const MOUSE = !WINDOWS || major > 24 || (major === 24 && minor >= 2) || (major === 22 && minor >= 17);
+/** The same versions were the first to leave the console exactly as it was, see host-windows.py. */
+const RESTORED = MOUSE || 'plain';
 /** The terminal of Windows says nothing about itself. */
 const TERM = WINDOWS ? { TERM: '', COLORTERM: '' } : { TERM: 'xterm-256color', COLORTERM: '' };
 
 interface Ending {
     exit: number;
     signal: number;
-    restored: boolean;
+    restored: boolean | 'plain';
 }
 
 /** A program in a pseudo-terminal, with a real emulator as its screen: the emulator answers the questions of the program. */
@@ -128,7 +130,7 @@ describe('In a real pseudo-terminal', { skip: missing, concurrency: 4 }, () => {
         session.resize(50, 18);
         await session.waitFor(/╚═{48}╝/);
         session.type('\x1bx');
-        assert.deepEqual(await session.ended, { exit: 0, signal: 0, restored: true });
+        assert.deepEqual(await session.ended, { exit: 0, signal: 0, restored: RESTORED });
         assert.match(session.screen(), /ended undefined/);
         assertClean(session);
     });
@@ -140,7 +142,7 @@ describe('In a real pseudo-terminal', { skip: missing, concurrency: 4 }, () => {
     ] as const) {
         it(`restores the terminal when the program ends by "${mode}", and the message can be read`, async () => {
             const session = open(mode);
-            assert.deepEqual(await session.ended, { exit, signal: 0, restored: true });
+            assert.deepEqual(await session.ended, { exit, signal: 0, restored: RESTORED });
             assertClean(session);
             assert.ok(session.screen().includes(message));
         });
@@ -155,7 +157,7 @@ describe('In a real pseudo-terminal', { skip: missing, concurrency: 4 }, () => {
             const session = open('');
             await session.waitFor('connected');
             session.send({ signal });
-            assert.deepEqual(await session.ended, { exit: 0, signal: number, restored: true });
+            assert.deepEqual(await session.ended, { exit: 0, signal: number, restored: RESTORED });
             assertClean(session);
         });
     }
@@ -164,7 +166,7 @@ describe('In a real pseudo-terminal', { skip: missing, concurrency: 4 }, () => {
         const session = open('');
         await session.waitFor('connected');
         session.send({ signal: 'SIGBREAK' });
-        assert.deepEqual(await session.ended, { exit: 128 + 21, signal: 0, restored: true });
+        assert.deepEqual(await session.ended, { exit: 128 + 21, signal: 0, restored: RESTORED });
         assertClean(session);
     });
 

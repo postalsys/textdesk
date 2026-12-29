@@ -32,6 +32,16 @@ def console_modes():
     return modes
 
 
+def restored(before, after):
+    """True when nothing has changed. "plain" when lines can be typed as usual, but extras such as the insert mode are gone:
+    before 22.17 and 24.2, Node.js itself forgets these when it leaves the raw mode."""
+    if after == before:
+        return True
+    processed, line, echo, vt_input = 1, 2, 4, 0x200
+    typed = after[0] & (processed | line | echo | vt_input) == processed | line | echo
+    return "plain" if typed and after[1] == before[1] else {"before": before, "after": after}
+
+
 def lead(folder, program):
     """Starts the program, waits for it and reports how it left the console."""
     done = threading.Event()
@@ -52,7 +62,7 @@ def lead(folder, program):
             # To every process in this console. The handler above keeps this one alive
             ctypes.windll.kernel32.GenerateConsoleCtrlEvent(signal.CTRL_BREAK_EVENT, 0)
         time.sleep(0.02)
-    result = {"exit": child.returncode, "signal": 0, "restored": console_modes() == before}
+    result = {"exit": child.returncode, "signal": 0, "restored": restored(before, console_modes())}
     temporary = os.path.join(folder, "report.tmp")
     with open(temporary, "w", encoding="utf-8") as file:
         json.dump(result, file)
